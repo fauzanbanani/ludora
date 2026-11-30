@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LUDORA — Ludo Akuntansi Pemerintah Daerah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontSize: {
+      xs:   ['clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem)', { lineHeight: '1.45' }],
+      sm:   ['clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem)', { lineHeight: '1.5' }],
+      base: ['clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem)', { lineHeight: '1.55' }],
+      lg:   ['clamp(1rem, 0.95rem + 0.4vw, 1.25rem)', { lineHeight: '1.4' }],
+      xl:   ['clamp(1.125rem, 1.05rem + 0.5vw, 1.5rem)', { lineHeight: '1.3' }],
+      '2xl':['clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)', { lineHeight: '1.25' }],
+      '3xl':['clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem)', { lineHeight: '1.15' }]
+    } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ludo-yellow: #C9D914;
+      --ludo-yellow-dark: #9EAB0A;
+      --ludo-green: #1EA348;
+      --ludo-green-dark: #147A34;
+      --ludo-blue: #1F6AE1;
+      --ludo-blue-dark: #144CA8;
+      --ludo-red: #DE2B26;
+      --ludo-red-dark: #A61B17;
+      --board-bg: #F6F8FB;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--board-bg);
+      background-image:
+        radial-gradient(#CBD5E1 1.25px, transparent 1.25px),
+        radial-gradient(#CBD5E1 1.25px, #F6F8FB 1.25px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* CSS Fullscreen fallback when iframe blocks native Fullscreen API */
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
+    /* Classic Ludo Board 4-Color Accent Strip */
+    .ludo-stripe {
+      background: linear-gradient(
+        90deg,
+        var(--ludo-yellow) 0%,
+        var(--ludo-yellow) 25%,
+        var(--ludo-green) 25%,
+        var(--ludo-green) 50%,
+        var(--ludo-blue) 50%,
+        var(--ludo-blue) 75%,
+        var(--ludo-red) 75%,
+        var(--ludo-red) 100%
+      );
+    }
+
+    /* 3D Dice Animation on Splash Screen */
+    .dice-scene {
+      width: 84px;
+      height: 84px;
+      perspective: 400px;
+    }
+
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: diceRoll 3.2s infinite ease-in-out;
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      background: #FFFFFF;
+      border: 4px solid #1E293B;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .pip {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      margin: auto;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(42px); }
+    .face-2 { transform: rotateY(90deg) translateZ(42px); }
+    .face-3 { transform: rotateY(180deg) translateZ(42px); }
+    .face-4 { transform: rotateY(-90deg) translateZ(42px); }
+    .face-5 { transform: rotateX(90deg) translateZ(42px); }
+    .face-6 { transform: rotateX(-90deg) translateZ(42px); }
+
+    @keyframes diceRoll {
+      0%   { transform: rotateX(-20deg) rotateY(25deg) translateY(0); }
+      25%  { transform: rotateX(160deg) rotateY(115deg) translateY(-14px); }
+      50%  { transform: rotateX(250deg) rotateY(225deg) translateY(0); }
+      75%  { transform: rotateX(340deg) rotateY(315deg) translateY(-10px); }
+      100% { transform: rotateX(340deg) rotateY(385deg) translateY(0); }
+    }
+
+    /* Card Grid & 3D Flip Styling */
+    .card-perspective {
+      perspective: 1100px;
+    }
+
+    .ludo-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ludo-card:hover:not(.card-used):not(.shuffling) {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .ludo-card.flipped {
+      transform: rotateY(180deg) scale(1.08);
+      z-index: 40;
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.15rem;
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+    }
+
+    /* Shuffle Jitter & Wave Animation */
+    @keyframes cardSpread {
+      0%, 30% { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg)) scale(0.7); }
+      30% { animation-timing-function: cubic-bezier(0.22, 1.25, 0.36, 1); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+
+    .shuffling {
+      animation: cardSpread 1.15s both;
+      pointer-events: none;
+    }
+
+    /* Tactile Ludo Buttons */
+    .btn-ludo {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-ludo:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* Duel Split-Screen Rotation Option for Face-to-Face Tabletop Play */
+    .duel-top-rotated {
+      transform: rotate(180deg);
+    }
+
+    /* Custom Scrollbar for long questions on small phones */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ===== Responsive polish ===== */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { line-height: 1.5; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    #app-header { padding-top: env(safe-area-inset-top, 0px); }
+    h1, h2, h3, h4, p, button, span { overflow-wrap: break-word; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+    .btn-ludo { min-height: 2.5rem; }
+    :focus-visible { outline: 3px solid var(--ludo-blue); outline-offset: 2px; }
+    #splash-screen { overflow-y: auto; }
+
+    /* Fluid type pairs (menggantikan text-X sm:text-Y md:text-Z) */
+    .fl-2xl-3xl { font-size: clamp(1.5rem, calc(1.5rem + 0.375 * (100vw - 22.5rem) / 41.5), 1.875rem); line-height: 1.3; }
+    .fl-3xl-5xl { font-size: clamp(1.875rem, calc(1.875rem + 1.125 * (100vw - 22.5rem) / 41.5), 3rem); line-height: 1.3; }
+    .fl-5xl-7xl { font-size: clamp(3rem, calc(3rem + 1.5 * (100vw - 22.5rem) / 41.5), 4.5rem); line-height: 1.3; }
+    .fl-base-lg { font-size: clamp(1rem, calc(1rem + 0.125 * (100vw - 22.5rem) / 41.5), 1.125rem); line-height: 1.3; }
+    .fl-lg-2xl { font-size: clamp(1.125rem, calc(1.125rem + 0.375 * (100vw - 22.5rem) / 41.5), 1.5rem); line-height: 1.3; }
+    .fl-sm-base { font-size: clamp(0.875rem, calc(0.875rem + 0.125 * (100vw - 22.5rem) / 41.5), 1rem); line-height: 1.3; }
+    .fl-sm-lg { font-size: clamp(0.875rem, calc(0.875rem + 0.25 * (100vw - 22.5rem) / 41.5), 1.125rem); line-height: 1.3; }
+    .fl-sm-xl { font-size: clamp(0.875rem, calc(0.875rem + 0.375 * (100vw - 22.5rem) / 41.5), 1.25rem); line-height: 1.3; }
+    .fl-xl-2xl { font-size: clamp(1.25rem, calc(1.25rem + 0.25 * (100vw - 22.5rem) / 41.5), 1.5rem); line-height: 1.3; }
+    .fl-xl-3xl { font-size: clamp(1.25rem, calc(1.25rem + 0.625 * (100vw - 22.5rem) / 41.5), 1.875rem); line-height: 1.3; }
+    .fl-xs-base { font-size: clamp(0.75rem, calc(0.75rem + 0.25 * (100vw - 22.5rem) / 41.5), 1rem); line-height: 1.3; }
+    .fl-xs-sm { font-size: clamp(0.75rem, calc(0.75rem + 0.125 * (100vw - 22.5rem) / 41.5), 0.875rem); line-height: 1.3; }
+
+    /* Grid kartu otomatis menyesuaikan lebar layar */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(5.25rem, 26vw, 9.5rem), 1fr));
+      gap: clamp(0.625rem, 2vw, 1.25rem);
+    }
+
+    /* Duel: ukuran teks mengikuti tinggi layar, opsi bisa discroll */
+    #view-duel .duel-q { font-size: clamp(0.875rem, 1.4dvh + 0.9vw, 1.5rem); line-height: 1.35; }
+    #view-duel .duel-opt { font-size: clamp(0.78rem, 1.2dvh + 0.6vw, 1.05rem); line-height: 1.3; }
+    #view-duel [id$="-options"] { max-height: 26dvh; overflow-y: auto; }
+    @media (max-height: 480px) {
+      #view-duel [id$="-options"] { max-height: 30dvh; }
+      .dice-scene { transform: scale(0.8); }
+    }
+
+    .duel-only-desk { display: none; }
+    .duel-opt { display: flex; align-items: center; gap: 0.6rem; }
+    .duel-keycap {
+      display: none; flex: none; align-items: center; justify-content: center;
+      min-width: 1.9em; height: 1.9em; margin-right: 0.5rem; border-radius: 0.4em;
+      background: #0F172A; color: #fff; font: 700 0.85em/1 'Fredoka', sans-serif;
+      box-shadow: 0 2px 0 #64748B;
+    }
+    .duel-opt .duel-keycap { margin-right: 0; }
+
+    /* DESKTOP: duel kiri-kanan (layar sentuh/tablet tetap atas-bawah) */
+    @media (min-width: 900px) and (orientation: landscape) and (pointer: fine) {
+      #view-duel { flex-direction: row; }
+      #view-duel .duel-top-rotated { transform: none; }
+      #duel-p1-panel, #duel-p2-panel { min-width: 0; padding: clamp(1rem, 2vw, 2rem); }
+      #duel-p1-panel { border-bottom-width: 0; border-right-width: 4px; background-image: linear-gradient(to right, #EFF6FF, #fff); }
+      #duel-p2-panel { border-top-width: 0; border-left-width: 4px; background-image: linear-gradient(to left, #FEF2F2, #fff); }
+      #duel-bar { height: auto; width: 8rem; flex-direction: column; justify-content: space-between; padding: 1rem 0.5rem; border-block-width: 0; }
+      #duel-bar > div { flex-direction: column; align-items: stretch; text-align: center; gap: 0.75rem; }
+      #duel-bar button[onclick="toggleDuelTopFlip()"] { display: none; }
+      #view-duel .duel-q { font-size: clamp(1.1rem, 1.2dvh + 1.2vw, 2rem); }
+      #view-duel .duel-opt { font-size: clamp(0.95rem, 0.9dvh + 0.9vw, 1.4rem); padding: 0.85rem 1.1rem; }
+      #view-duel [id$="-options"] { max-height: none; }
+      .duel-only-touch { display: none !important; }
+      .duel-only-desk { display: revert; }
+      .duel-keycap { display: inline-flex; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh]">
+
+  <!-- ==================== 1. SPLASH LOADING SCREEN ==================== -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white transition-opacity duration-500">
+    <!-- 4-Quadrant Ludo Corner Accents -->
+    <div class="absolute top-0 left-0 w-28 h-28 sm:w-44 sm:h-44 bg-[#C9D914] rounded-br-[3.5rem] border-b-4 border-r-4 border-slate-900/15 flex items-center justify-center">
+      <div class="grid grid-cols-2 gap-2.5 p-3 bg-white/90 rounded-2xl shadow-inner">
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#C9D914] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#C9D914] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#C9D914] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#C9D914] border border-black/20"></span>
+      </div>
+    </div>
+    <div class="absolute top-0 right-0 w-28 h-28 sm:w-44 sm:h-44 bg-[#1EA348] rounded-bl-[3.5rem] border-b-4 border-l-4 border-slate-900/15 flex items-center justify-center">
+      <div class="grid grid-cols-2 gap-2.5 p-3 bg-white/90 rounded-2xl shadow-inner">
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1EA348] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1EA348] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1EA348] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1EA348] border border-black/20"></span>
+      </div>
+    </div>
+    <div class="absolute bottom-0 left-0 w-28 h-28 sm:w-44 sm:h-44 bg-[#1F6AE1] rounded-tr-[3.5rem] border-t-4 border-r-4 border-slate-900/15 flex items-center justify-center">
+      <div class="grid grid-cols-2 gap-2.5 p-3 bg-white/90 rounded-2xl shadow-inner">
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1F6AE1] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1F6AE1] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1F6AE1] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#1F6AE1] border border-black/20"></span>
+      </div>
+    </div>
+    <div class="absolute bottom-0 right-0 w-28 h-28 sm:w-44 sm:h-44 bg-[#DE2B26] rounded-tl-[3.5rem] border-t-4 border-l-4 border-slate-900/15 flex items-center justify-center">
+      <div class="grid grid-cols-2 gap-2.5 p-3 bg-white/90 rounded-2xl shadow-inner">
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE2B26] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE2B26] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE2B26] border border-black/20"></span>
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE2B26] border border-black/20"></span>
+      </div>
+    </div>
+
+    <!-- Center Brand & 3D Dice -->
+    <div class="relative z-10 flex flex-col items-center text-center px-6">
+      <div class="dice-scene mb-7">
+        <div class="dice-cube">
+          <div class="dice-face face-1">
+            <span></span><span></span><span></span>
+            <span></span><span class="pip bg-[#DE2B26]"></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <div class="dice-face face-2">
+            <span class="pip bg-[#1F6AE1]"></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span class="pip bg-[#1F6AE1]"></span>
+          </div>
+          <div class="dice-face face-3">
+            <span class="pip bg-[#1EA348]"></span><span></span><span></span>
+            <span></span><span class="pip bg-[#1EA348]"></span><span></span>
+            <span></span><span></span><span class="pip bg-[#1EA348]"></span>
+          </div>
+          <div class="dice-face face-4">
+            <span class="pip bg-[#C9D914]"></span><span></span><span class="pip bg-[#C9D914]"></span>
+            <span></span><span></span><span></span>
+            <span class="pip bg-[#C9D914]"></span><span></span><span class="pip bg-[#C9D914]"></span>
+          </div>
+          <div class="dice-face face-5">
+            <span class="pip bg-[#DE2B26]"></span><span></span><span class="pip bg-[#DE2B26]"></span>
+            <span></span><span class="pip bg-[#DE2B26]"></span><span></span>
+            <span class="pip bg-[#DE2B26]"></span><span></span><span class="pip bg-[#DE2B26]"></span>
+          </div>
+          <div class="dice-face face-6">
+            <span class="pip bg-[#1F6AE1]"></span><span></span><span class="pip bg-[#1F6AE1]"></span>
+            <span class="pip bg-[#1F6AE1]"></span><span></span><span class="pip bg-[#1F6AE1]"></span>
+            <span class="pip bg-[#1F6AE1]"></span><span></span><span class="pip bg-[#1F6AE1]"></span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="font-display fl-5xl-7xl font-bold tracking-wider text-slate-900 drop-shadow-sm flex items-center gap-1">
+        <span class="text-[#C9D914] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">L</span>
+        <span class="text-[#1EA348] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">U</span>
+        <span class="text-[#1F6AE1] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">D</span>
+        <span class="text-[#DE2B26] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">O</span>
+        <span class="text-[#C9D914] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">R</span>
+        <span class="text-[#1EA348] drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">A</span>
+      </h1>
+      <p class="mt-2 fl-sm-lg font-bold text-slate-600 bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200">
+        Ludo Akuntansi Pemerintah Daerah
+      </p>
+
+      <!-- Progress Bar -->
+      <div class="w-60 sm:w-72 h-3 bg-slate-200 rounded-full overflow-hidden mt-6 p-0.5 border border-slate-300">
+        <div id="splash-progress" class="h-full rounded-full ludo-stripe transition-all duration-300" style="width: 15%"></div>
+      </div>
+
+      <button onclick="enterApp()" class="mt-6 btn-ludo px-7 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold fl-sm-base shadow-lg flex items-center gap-2">
+        <span>Mulai Permainan</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. GLOBAL HEADER BAR ==================== -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm">
+    <div class="h-1.5 w-full ludo-stripe"></div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand / Back to Home -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl border-2 border-slate-900 overflow-hidden grid grid-cols-2 grid-rows-2 shadow-sm group-hover:scale-105 transition-transform shrink-0">
+          <div class="bg-[#C9D914]"></div>
+          <div class="bg-[#1EA348]"></div>
+          <div class="bg-[#1F6AE1]"></div>
+          <div class="bg-[#DE2B26]"></div>
+        </div>
+        <div>
+          <div class="font-display fl-xl-2xl font-bold leading-none tracking-wide text-slate-900">LUDORA</div>
+          <div class="text-xs font-bold text-slate-600 mt-0.5 leading-tight max-w-[11.5rem] sm:max-w-none">Ludo Akuntansi Pemerintah Daerah</div>
+        </div>
+      </button>
+
+      <!-- Right Controls: Sound & Fullscreen -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" title="Suara Efek (SFX)" class="btn-ludo p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold fl-xs-sm flex items-center gap-1.5">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden md:inline" id="sound-label">Suara Aktif</span>
+        </button>
+
+        <!-- Full Screen Toggle -->
+        <button id="btn-fullscreen" onclick="toggleFullScreen()" title="Mode Layar Penuh" class="btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm">
+          <svg id="fs-icon-expand" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <svg id="fs-icon-compress" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/></svg>
+          <span id="fs-label" class="hidden sm:inline">Full Screen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. HOME VIEW (3 KATEGORI SOAL) ==================== -->
+  <main id="view-home" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 animate-pop-in">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm fl-xs-sm font-bold text-slate-700 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#C9D914]"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#1EA348]"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#1F6AE1]"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#DE2B26]"></span>
+        <span>Pilih Jenis Soal Ludora</span>
+      </div>
+      <h2 class="font-display fl-3xl-5xl font-bold text-slate-900 tracking-tight">
+        Siap Menjawab Soal &amp; Menjadi Pemenang?
+      </h2>
+    </div>
+
+    <!-- 3 Category Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-7 max-w-xl lg:max-w-none mx-auto w-full">
+      <!-- KATEGORI 1: SOAL PETAK -->
+      <button onclick="selectCategory('petak')" class="btn-ludo group text-left bg-white rounded-3xl border-4 border-[#1F6AE1] shadow-[0_8px_0_#144CA8] hover:shadow-[0_11px_0_#144CA8] p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#1F6AE1]/10 group-hover:scale-125 transition-transform"></div>
+        <div>
+          <div class="flex items-center justify-between mb-5">
+            <div class="w-16 h-16 rounded-2xl bg-[#1F6AE1] text-white flex items-center justify-center font-display text-4xl font-bold shadow-md border-2 border-white">
+              ?
+            </div>
+          </div>
+          <h3 class="font-display fl-2xl-3xl font-bold text-slate-900 mb-2">Soal Petak (?)</h3>
+          <p class="text-sm text-slate-600 font-medium leading-relaxed">
+            Pilih soal ini ketika pion mendarat di petak tanda tanya (?)
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[#1F6AE1] font-extrabold text-sm">
+          <span>Buka Kartu Petak</span>
+          <span class="w-8 h-8 rounded-full bg-blue-50 group-hover:bg-[#1F6AE1] group-hover:text-white flex items-center justify-center transition-colors">→</span>
+        </div>
+      </button>
+
+      <!-- KATEGORI 2: SOAL KELUAR AREA AWAL -->
+      <button onclick="selectCategory('keluar')" class="btn-ludo group text-left bg-white rounded-3xl border-4 border-[#C9D914] shadow-[0_8px_0_#9EAB0A] hover:shadow-[0_11px_0_#9EAB0A] p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#C9D914]/20 group-hover:scale-125 transition-transform"></div>
+        <div>
+          <div class="flex items-center justify-between mb-5">
+            <div class="w-16 h-16 rounded-2xl bg-[#C9D914] text-slate-900 flex items-center justify-center font-display text-4xl font-bold shadow-md border-2 border-slate-900/15">
+              <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+            </div>
+          </div>
+          <h3 class="font-display fl-2xl-3xl font-bold text-slate-900 mb-2">Soal Keluar Area Awal</h3>
+          <p class="text-sm text-slate-600 font-medium leading-relaxed">
+            Pilih soal ini setelah mendapat angka dadu enam dan memilih mengeluarkan pion dari area awal
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-lime-800 font-extrabold text-sm">
+          <span>Buka Kartu Keluar Area</span>
+          <span class="w-8 h-8 rounded-full bg-lime-100 group-hover:bg-[#C9D914] group-hover:text-slate-900 flex items-center justify-center transition-colors">→</span>
+        </div>
+      </button>
+
+      <!-- KATEGORI 3: DUEL CEPAT -->
+      <button onclick="selectCategory('duel')" class="btn-ludo group text-left bg-white rounded-3xl border-4 border-[#DE2B26] shadow-[0_8px_0_#A61B17] hover:shadow-[0_11px_0_#A61B17] p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#DE2B26]/10 group-hover:scale-125 transition-transform"></div>
+        <div>
+          <div class="flex items-center justify-between mb-5">
+            <div class="w-16 h-16 rounded-2xl bg-[#DE2B26] text-white flex items-center justify-center font-display text-3xl font-bold shadow-md border-2 border-white">
+              ⚡
+            </div>
+            <span class="px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider bg-[#1EA348] text-white rounded-lg">2 Pemain</span>
+          </div>
+          <h3 class="font-display fl-2xl-3xl font-bold text-slate-900 mb-2">Duel Cepat</h3>
+          <p class="text-sm text-slate-600 font-medium leading-relaxed">
+            Pilih soal ini ketika pionmu bertemu dengan pion lawan di petak tidak aman
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[#DE2B26] font-extrabold text-sm">
+          <span>Mulai Arena Duel</span>
+          <span class="w-8 h-8 rounded-full bg-red-50 group-hover:bg-[#DE2B26] group-hover:text-white flex items-center justify-center transition-colors">→</span>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 4. CARD DECK ARENA (KARTU BERJEJER & ACAK) ==================== -->
+  <section id="view-deck" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col">
+    <!-- Top Deck Bar -->
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-3.5 sm:p-4 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="goHome()" class="btn-ludo px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold fl-xs-sm flex items-center gap-1.5 border border-slate-300">
+          <span>← Menu</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="deck-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide text-white bg-[#1F6AE1]">Kategori</span>
+            <h2 id="deck-title" class="font-display fl-xl-2xl font-bold text-slate-900">Pilih Kartu Misteri</h2>
+          </div>
+          <p id="deck-subtitle" class="fl-xs-sm text-slate-500 font-medium">Ketuk salah satu kartu di bawah untuk membuka soal.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-shuffle" onclick="shuffleDeckCards()" class="btn-ludo px-4 py-2.5 rounded-xl bg-[#1EA348] hover:bg-[#147A34] text-white font-bold fl-xs-sm shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Acak Ulang Kartu</span>
+        </button>
+        <button id="btn-reset-category" onclick="openCategoryResetModal()" class="btn-ludo px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold fl-xs-sm shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          <span>Reset Soal</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State if all cards used -->
+    <div id="deck-empty" class="hidden flex-1 flex flex-col items-center justify-center bg-white rounded-3xl border-2 border-dashed border-slate-300 p-8 text-center my-4">
+      <div class="text-5xl mb-3">🏆</div>
+      <h3 class="font-display text-2xl font-bold text-slate-900">Semua Kartu Kategori Ini Sudah Terbuka!</h3>
+      <p class="text-slate-600 fl-sm-base mt-1 max-w-md">Anda telah menyelesaikan seluruh soal pada kategori ini. Klik Reset Soal untuk memunculkan kembali semua kartu.</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button onclick="resetCategoryOnly()" class="btn-ludo px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">Reset Soal Kategori Ini</button>
+        <button onclick="goHome()" class="btn-ludo px-5 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-sm">Kembali ke Menu Utama</button>
+      </div>
+    </div>
+
+    <!-- Row/Grid of Cards -->
+    <div id="card-grid" class="card-grid my-auto py-2">
+      <!-- Cards injected dynamically via JS -->
+    </div>
+  </section>
+
+  <!-- ==================== 5. SINGLE QUESTION VIEW (PETAK & KELUAR AREA AWAL) ==================== -->
+  <section id="view-single" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-between">
+    <!-- Top Info & Timer -->
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-sm mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="single-cat-badge" class="px-3.5 py-1.5 rounded-xl fl-xs-sm font-extrabold text-white bg-[#1F6AE1]">Soal Petak (?)</span>
+          <span id="single-type-badge" class="px-3.5 py-1.5 rounded-xl fl-xs-sm font-bold bg-amber-50 text-amber-800 border border-amber-200">Pilihan Ganda</span>
+        </div>
+
+        <!-- Digital Countdown (1 Menit = 60s) -->
+        <div id="single-timer-box" class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-900 text-white font-display fl-xl-2xl font-bold shadow-inner">
+          <span>⏱</span>
+          <span id="single-timer-text">01:00</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Timer -->
+      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+        <div id="single-timer-bar" class="h-full bg-[#1EA348] transition-all duration-100" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Question Card Body -->
+    <div class="bg-white rounded-3xl border-4 border-slate-200 shadow-lg p-5 sm:p-8 flex-1 flex flex-col justify-between animate-pop-in">
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Pertanyaan Akuntansi Pemerintah Daerah</div>
+        <h3 id="single-question-text" class="fl-lg-2xl font-extrabold text-slate-900 leading-snug">
+          Memuat pertanyaan...
+        </h3>
+      </div>
+
+      <!-- Interactive Answer Area -->
+      <div id="single-answer-area" class="mt-6 sm:mt-8">
+        <!-- Options / True-False / Short Answer injected here -->
+      </div>
+
+      <!-- Immediate Result Box (Shown immediately upon answer or timeout) -->
+      <div id="single-result-box" class="hidden mt-6 rounded-2xl p-5 border-2 animate-pop-in">
+        <div class="flex items-start gap-3.5">
+          <div id="single-result-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 font-bold text-white">
+            ✓
+          </div>
+          <div class="flex-1">
+            <h4 id="single-result-title" class="font-display fl-xl-2xl font-bold">Jawaban Benar!</h4>
+            <p id="single-result-user" class="fl-xs-sm font-semibold mt-0.5 opacity-90"></p>
+
+            <!-- Pawn Consequence Callout -->
+            <div id="single-pawn-rule" class="mt-3 p-3.5 rounded-xl font-extrabold fl-sm-base border-2">
+              Keterangan Pion...
+            </div>
+
+            <!-- Answer Key -->
+            <div class="mt-3 p-3 rounded-xl bg-white/90 border border-black/10 text-slate-900">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Kunci Jawaban Benar:</div>
+              <div id="single-correct-answer" class="fl-sm-base font-extrabold text-slate-900 mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-end">
+          <button onclick="goHome()" class="btn-ludo w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold fl-sm-base shadow-md">
+            Kembali ke Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. DUEL CEPAT SPLIT-SCREEN VIEW (ATAS-BAWAH BERHADAPAN) ==================== -->
+  <section id="view-duel" class="hidden fixed inset-0 z-40 bg-slate-900 flex flex-col h-[100dvh] w-full overflow-hidden select-none">
+
+    <!-- PRE-DUEL READY OVERLAY (MENUNGGU TOMBOL MULAI DUEL) -->
+    <div id="duel-ready-overlay" class="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
+      <div class="bg-white rounded-3xl max-w-md w-full border-4 border-[#DE2B26] shadow-2xl overflow-hidden animate-pop-in">
+        <div class="h-2.5 w-full ludo-stripe"></div>
+        <div class="p-6 sm:p-8">
+          <div class="w-16 h-16 rounded-2xl bg-[#DE2B26] text-white flex items-center justify-center font-display text-3xl font-bold mx-auto mb-3 shadow-md">
+            ⚡
+          </div>
+          <h3 class="font-display fl-2xl-3xl font-bold text-slate-900">Arena Duel Cepat Siap!</h3>
+          <p class="duel-only-touch fl-xs-sm text-slate-600 font-medium mt-2 leading-relaxed">
+            Posisikan pemain <strong>Atas</strong> dan pemain <strong>Bawah</strong> berhadapan. Soal bagian atas menghadap ke pemain atas, dan soal bagian bawah menghadap ke pemain bawah. Waktu pengerjaan <strong>1 Menit (60 detik)</strong>.
+          </p>
+          <div class="duel-only-desk mt-3 text-left rounded-2xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-700 leading-relaxed">
+            <p class="font-bold text-slate-900 mb-1">Tombol keyboard (posisi jari sama di kiri &amp; kanan)</p>
+            <p><strong>Kiri:</strong> <kbd class="duel-keycap" style="display:inline-flex">F</kbd> A &nbsp;<kbd class="duel-keycap" style="display:inline-flex">D</kbd> B &nbsp;<kbd class="duel-keycap" style="display:inline-flex">S</kbd> C</p>
+            <p class="mt-1"><strong>Kanan:</strong> <kbd class="duel-keycap" style="display:inline-flex">J</kbd> A &nbsp;<kbd class="duel-keycap" style="display:inline-flex">K</kbd> B &nbsp;<kbd class="duel-keycap" style="display:inline-flex">L</kbd> C</p>
+            <p class="mt-1">Benar / Salah: jari telunjuk (<strong>F</strong> / <strong>J</strong>) = Benar, jari tengah (<strong>D</strong> / <strong>K</strong>) = Salah. Tekan <strong>Spasi</strong> untuk mulai.</p>
+          </div>
+          <div class="mt-6 flex flex-col gap-2.5">
+            <button onclick="beginDuelCountdown()" class="btn-ludo w-full py-4 rounded-2xl bg-[#1EA348] hover:bg-[#147A34] text-white font-display fl-xl-2xl font-bold shadow-lg border-b-4 border-[#147A34]">
+              ▶ MULAI DUEL SEKARANG
+            </button>
+            <button onclick="abortDuelToHome()" class="btn-ludo w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold fl-xs-sm">
+              Batal &amp; Kembali ke Menu Utama
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYER 1 PANEL (TOP - ROTATED 180 DEGREES TO FACE TOP PLAYER) -->
+    <div id="duel-p1-panel" class="duel-top-rotated flex-1 min-h-0 bg-gradient-to-b from-blue-50 to-white border-b-4 border-[#1F6AE1] flex flex-col justify-between p-2.5 sm:p-4 relative overflow-hidden transition-transform duration-300">
+      <!-- Top Player Header -->
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-[#1F6AE1] text-white font-display font-bold fl-xs-sm shadow-sm">
+            <span class="duel-only-touch">PEMAIN ATAS</span><span class="duel-only-desk">PEMAIN KIRI</span>
+          </span>
+          <span id="duel-p1-qtype" class="text-xs font-extrabold text-slate-500">Pilihan Ganda</span>
+        </div>
+        <span id="duel-p1-status" class="px-2.5 py-1 rounded-lg bg-blue-100 text-[#1F6AE1] font-extrabold text-xs">
+          Siap Rebutan!
+        </span>
+      </div>
+
+      <!-- P1 Question Text -->
+      <div class="my-1.5 sm:my-2 flex-1 min-h-0 flex items-center justify-center overflow-y-auto thin-scroll px-1">
+        <p id="duel-p1-question" class="duel-q text-center font-extrabold text-slate-900 fl-sm-xl leading-snug max-w-4xl">
+          Pertanyaan Duel...
+        </p>
+      </div>
+
+      <!-- P1 Answer Buttons -->
+      <div id="duel-p1-options" class="grid gap-1.5 sm:gap-2.5 shrink-0 max-w-4xl w-full mx-auto">
+        <!-- Buttons injected dynamically -->
+      </div>
+
+      <!-- P1 Locked Overlay (Hides correct/wrong until both answer or timeout!) -->
+      <div id="duel-p1-lock" class="hidden absolute inset-0 bg-[#1F6AE1]/95 backdrop-blur-sm text-white flex flex-col items-center justify-center p-4 text-center z-20 animate-pop-in">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl mb-1.5">🔒</div>
+        <div class="font-display fl-xl-3xl font-bold tracking-wide">JAWABAN TERKUNCI!</div>
+        <div id="duel-p1-lock-time" class="mt-1 px-3 py-0.5 rounded-full bg-black/25 fl-xs-sm font-bold">
+          Tercatat dalam 0.00 detik
+        </div>
+        <p class="mt-1.5 fl-xs-sm text-blue-100 font-semibold">
+          Menunggu pemain lawan atau waktu habis...
+        </p>
+      </div>
+
+      <!-- P1 Individual Final Result Overlay (Faces Top Player!) -->
+      <div id="duel-p1-result" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center p-3 sm:p-5 text-center overflow-y-auto animate-pop-in">
+        <div id="duel-p1-res-card" class="w-full max-w-xl rounded-2xl bg-white border-4 p-4 sm:p-5 shadow-2xl">
+          <div id="duel-p1-res-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-1.5">
+            HASIL DUEL
+          </div>
+          <h4 id="duel-p1-res-title" class="font-display fl-2xl-3xl font-bold text-slate-900">
+            KAMU MENANG!
+          </h4>
+          <p id="duel-p1-res-pawn" class="mt-1.5 px-3 py-2 rounded-xl font-extrabold fl-xs-sm border">
+            Pionmu tetap bertahan di petak!
+          </p>
+          <div class="mt-2.5 text-left bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            <div id="duel-p1-res-detail" class="font-bold text-slate-700">Jawabanmu: -</div>
+            <div id="duel-p1-res-key" class="font-extrabold text-emerald-700 mt-1">Kunci: -</div>
+          </div>
+          <button onclick="goHome()" class="mt-3 btn-ludo w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold fl-xs-sm">
+            Kembali ke Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER SHARED DIVIDER & TIMER BAR -->
+    <div id="duel-bar" class="h-12 sm:h-14 bg-slate-900 text-white px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30 shadow-xl border-y border-slate-700">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="abortDuelToHome()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
+          ✕ Keluar
+        </button>
+        <button onclick="toggleDuelTopFlip()" title="Putar Layar Atas 180°" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-600 flex items-center gap-1">
+          <span>⇅</span>
+          <span class="hidden sm:inline">Arah Atas</span>
+        </button>
+      </div>
+
+      <!-- Central Duel Timer (01:00) -->
+      <div class="flex items-center gap-2.5">
+        <span class="hidden md:inline text-xs font-extrabold uppercase tracking-wider text-amber-400">⚡ DUEL CEPAT</span>
+        <div id="duel-timer-pill" class="px-4 py-1 rounded-full bg-[#DE2B26] font-display fl-lg-2xl font-bold tracking-wider shadow-inner border border-white/20">
+          01:00
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleFullScreen()" class="px-2.5 py-1.5 rounded-lg bg-[#1F6AE1] hover:bg-[#144CA8] text-white text-xs font-bold">
+          ⛶ Layar
+        </button>
+      </div>
+    </div>
+
+    <!-- PLAYER 2 PANEL (BOTTOM - FACES BOTTOM PLAYER) -->
+    <div id="duel-p2-panel" class="flex-1 min-h-0 bg-gradient-to-t from-red-50 to-white border-t-4 border-[#DE2B26] flex flex-col justify-between p-2.5 sm:p-4 relative overflow-hidden">
+      <!-- P2 Header -->
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-[#DE2B26] text-white font-display font-bold fl-xs-sm shadow-sm">
+            <span class="duel-only-touch">PEMAIN BAWAH</span><span class="duel-only-desk">PEMAIN KANAN</span>
+          </span>
+          <span id="duel-p2-qtype" class="text-xs font-extrabold text-slate-500">Pilihan Ganda</span>
+        </div>
+        <span id="duel-p2-status" class="px-2.5 py-1 rounded-lg bg-red-100 text-[#DE2B26] font-extrabold text-xs">
+          Siap Rebutan!
+        </span>
+      </div>
+
+      <!-- P2 Question Text -->
+      <div class="my-1.5 sm:my-2 flex-1 min-h-0 flex items-center justify-center overflow-y-auto thin-scroll px-1">
+        <p id="duel-p2-question" class="duel-q text-center font-extrabold text-slate-900 fl-sm-xl leading-snug max-w-4xl">
+          Pertanyaan Duel...
+        </p>
+      </div>
+
+      <!-- P2 Answer Buttons -->
+      <div id="duel-p2-options" class="grid gap-1.5 sm:gap-2.5 shrink-0 max-w-4xl w-full mx-auto">
+        <!-- Buttons injected dynamically -->
+      </div>
+
+      <!-- P2 Locked Overlay (Hides correct/wrong until both answer or timeout!) -->
+      <div id="duel-p2-lock" class="hidden absolute inset-0 bg-[#DE2B26]/95 backdrop-blur-sm text-white flex flex-col items-center justify-center p-4 text-center z-20 animate-pop-in">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl mb-1.5">🔒</div>
+        <div class="font-display fl-xl-3xl font-bold tracking-wide">JAWABAN TERKUNCI!</div>
+        <div id="duel-p2-lock-time" class="mt-1 px-3 py-0.5 rounded-full bg-black/25 fl-xs-sm font-bold">
+          Tercatat dalam 0.00 detik
+        </div>
+        <p class="mt-1.5 fl-xs-sm text-red-100 font-semibold">
+          Menunggu pemain lawan atau waktu habis...
+        </p>
+      </div>
+
+      <!-- P2 Individual Final Result Overlay (Faces Bottom Player!) -->
+      <div id="duel-p2-result" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center p-3 sm:p-5 text-center overflow-y-auto animate-pop-in">
+        <div id="duel-p2-res-card" class="w-full max-w-xl rounded-2xl bg-white border-4 p-4 sm:p-5 shadow-2xl">
+          <div id="duel-p2-res-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-1.5">
+            HASIL DUEL
+          </div>
+          <h4 id="duel-p2-res-title" class="font-display fl-2xl-3xl font-bold text-slate-900">
+            KAMU KALAH!
+          </h4>
+          <p id="duel-p2-res-pawn" class="mt-1.5 px-3 py-2 rounded-xl font-extrabold fl-xs-sm border">
+            Pionmu harus kembali ke area awal!
+          </p>
+          <div class="mt-2.5 text-left bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            <div id="duel-p2-res-detail" class="font-bold text-slate-700">Jawabanmu: -</div>
+            <div id="duel-p2-res-key" class="font-extrabold text-emerald-700 mt-1">Kunci: -</div>
+          </div>
+          <button onclick="goHome()" class="mt-3 btn-ludo w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold fl-xs-sm">
+            Kembali ke Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL (RESET KATEGORI) ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border-2 border-slate-200 shadow-2xl p-6 text-center animate-pop-in">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3">
+        🔄
+      </div>
+      <h3 id="reset-modal-title" class="font-display text-2xl font-bold text-slate-900">Reset Soal Kategori Ini?</h3>
+      <p id="reset-modal-desc" class="text-sm text-slate-600 mt-1.5">
+        Seluruh kartu pada kategori ini yang sudah dipakai akan dimunculkan kembali.
+      </p>
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button onclick="closeResetModal()" class="btn-ludo px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          Batal
+        </button>
+        <button onclick="confirmResetCategory()" class="btn-ludo px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">
+          Ya, Reset Soal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900 text-white px-5 py-2.5 rounded-full fl-xs-sm font-bold shadow-xl border border-slate-700 max-w-[92vw] text-center">
+    Notifikasi
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. COMPLETE 50-QUESTION BANK (ALL TIME = 60 SECONDS / 1 MINUTE)
+       ============================================================================ */
+    const RAW_BANK = {
+      petak: [
+        {"no": 21, "type": "Pilihan Ganda", "time": 60, "q": "Investasi jangka pendek seperti deposito yang bersifat sangat likuid dan memiliki risiko perubahan nilai yang tidak signifikan dapat diklasifikasikan sebagai setara kas apabila memiliki masa jatuh tempo sejak tanggal perolehan...", "a": "A. Kurang dari 12 bulan", "b": "B. Kurang dari 6 bulan", "c": "C. Kurang dari 3 bulan", "ans": "C. Kurang dari 3 bulan", "code": "C"},
+        {"no": 24, "type": "Pilihan Ganda", "time": 60, "q": "Pada akhir tahun anggaran, SKPD mengestimasi piutang retribusi yang tidak tertagih sebesar Rp4.000.000. Jurnal penyesuaian yang dicatat adalah...", "a": "A. (D) Penyisihan Piutang Tidak Tertagih Rp4.000.000 / (K) Piutang Retribusi Rp4.000.000", "b": "B. (D) Beban Penyisihan Piutang Rp4.000.000 / (K) Penyisihan Piutang Tidak Tertagih Rp4.000.000", "c": "C. (D) Kerugian Piutang Rp4.000.000 / (K) Kas di Bendahara Penerimaan Rp4.000.000", "ans": "B. (D) Beban Penyisihan Piutang Rp4.000.000 / (K) Penyisihan Piutang Tidak Tertagih Rp4.000.000", "code": "B"},
+        {"no": 25, "type": "Pilihan Ganda", "time": 60, "q": "Dalam Neraca Pemerintah Daerah, saldo Piutang Daerah disajikan sebesar nilai bersih yang dapat direalisasikan, yaitu...", "a": "A. Nilai nominal piutang dikurangi penyisihan piutang tidak tertagih", "b": "B. Nilai nominal piutang ditambah estimasi denda keterlambatan", "c": "C. Nilai nominal piutang dikurangi pendapatan diterima di muka", "ans": "A. Nilai nominal piutang dikurangi penyisihan piutang tidak tertagih", "code": "A"},
+        {"no": 28, "type": "Pilihan Ganda", "time": 60, "q": "Berdasarkan Standar Akuntansi Pemerintahan (PSAP 06), penyertaan modal pemerintah daerah pada BUMD dengan kepemilikan sebesar 51% dicatat menggunakan...", "a": "A. Metode biaya (cost method)", "b": "B. Metode ekuitas (equity method)", "c": "C. Metode nilai pasar (market value)", "ans": "B. Metode ekuitas (equity method)", "code": "B"},
+        {"no": 31, "type": "Pilihan Ganda", "time": 60, "q": "Di bawah ini merupakan kriteria suatu aset diklasifikasikan sebagai persediaan pemerintah daerah, kecuali...", "a": "A. Barang atau perlengkapan (supplies) yang digunakan dalam rangka kegiatan operasional pemerintah", "b": "B. Bahan atau perlengkapan (supplies) yang akan digunakan dalam proses produksi", "c": "C. Barang yang dimaksudkan untuk digunakan dalam kegiatan operasional pemerintah dengan masa manfaat lebih dari 12 bulan", "ans": "C. Barang yang dimaksudkan untuk digunakan dalam kegiatan operasional pemerintah dengan masa manfaat lebih dari 12 bulan", "code": "C"},
+        {"no": 32, "type": "Pilihan Ganda", "time": 60, "q": "Dalam akuntansi pemerintah daerah, persediaan dicatat menggunakan dua metode, yaitu...", "a": "A. Metode Periodik dan Metode Perpetual", "b": "B. Metode Periodik dan Metode Nilai Wajar", "c": "C. Metode Perpetual dan Metode Nilai Pasar", "ans": "A. Metode Periodik dan Metode Perpetual", "code": "A"},
+        {"no": 22, "type": "Benar / Salah", "time": 60, "q": "Pada saat Bendahara Pengeluaran SKPD menerima pencairan dana Uang Persediaan (UP) melalui SP2D-UP, PPK-SKPD mencatat jurnal finansial (D) Kas di Bendahara Pengeluaran dan (K) RK-PPKD.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 26, "type": "Benar / Salah", "time": 60, "q": "Ketika wajib pajak melunasi piutang pajak daerah secara tunai melalui Bendahara Penerimaan SKPD, jurnal finansial yang dicatat adalah (D) Kas di Bendahara Penerimaan dan (K) Piutang Pajak Daerah.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 27, "type": "Benar / Salah", "time": 60, "q": "Penghapusbukuan (write-off) piutang macet dari Neraca secara otomatis menghapuskan hak tagih hukum pemerintah daerah kepada debitur.", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"},
+        {"no": 29, "type": "Benar / Salah", "time": 60, "q": "Ketika PPKD mencairkan penyertaan modal daerah kepada BUMD sebesar Rp5 miliar, jurnal finansial yang dicatat adalah (D) Investasi Jangka Panjang Permanen dan (K) Kas di Kas Daerah.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 33, "type": "Benar / Salah", "time": 60, "q": "Pembelian persediaan di SKPD menggunakan SP2D LS yang dicatat dengan pendekatan aset dijurnal oleh PPK-SKPD dengan (D) Persediaan dan (K) RK-SKPD.", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"},
+        {"no": 34, "type": "Benar / Salah", "time": 60, "q": "Jika pembelian persediaan selama tahun berjalan dicatat menggunakan pendekatan aset, maka pada akhir tahun nilai persediaan yang telah terpakai disesuaikan dengan jurnal (D) Beban Persediaan dan (K) Persediaan.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 5, "type": "Isian Singkat", "time": 60, "q": "Akun perantara untuk mencatat transaksi timbal balik antara SKPD dan PPKD pada pembukuan SKPD disebut...", "a": null, "b": null, "c": null, "ans": "RK-PPKD / RK PPKD / Rekening Koran PPKD / Rekening Koran Pejabat Pengelola Keuangan Daerah", "code": "RK-PPKD | RK PPKD | Rekening Koran PPKD | Rekening Koran Pejabat Pengelola Keuangan Daerah"},
+        {"no": 8, "type": "Isian Singkat", "time": 60, "q": "Dokumen pelaksanaan anggaran yang menjadi dasar pencatatan jurnal anggaran awal tahun di SKPD disingkat...", "a": null, "b": null, "c": null, "ans": "DPA-SKPD / DPA SKPD / DPA / Dokumen Pelaksanaan Anggaran SKPD", "code": "DPA-SKPD | DPA SKPD | DPA | Dokumen Pelaksanaan Anggaran SKPD"},
+        {"no": 15, "type": "Isian Singkat", "time": 60, "q": "Asas pencatatan Pendapatan-LRA yang membukukan seluruh penerimaan tanpa dikurangi pengeluaran terkait disebut...", "a": null, "b": null, "c": null, "ans": "Asas Bruto / Bruto / Prinsip Bruto", "code": "Asas Bruto | Bruto | Prinsip Bruto"},
+        {"no": 20, "type": "Isian Singkat", "time": 60, "q": "Selisih antara penerimaan pembiayaan dan pengeluaran pembiayaan dalam satu periode anggaran disebut...", "a": null, "b": null, "c": null, "ans": "Pembiayaan Netto / Pembiayaan Neto", "code": "Pembiayaan Netto | Pembiayaan Neto"},
+        {"no": 23, "type": "Isian Singkat", "time": 60, "q": "Rekening tempat penyimpanan uang daerah yang dikelola BUD untuk menampung seluruh penerimaan dan membayar pengeluaran daerah disingkat...", "a": null, "b": null, "c": null, "ans": "RKUD / Rekening Kas Umum Daerah / Kas Daerah / Kasda", "code": "RKUD | Rekening Kas Umum Daerah | Kas Daerah | Kasda"}
+      ],
+      keluar: [
+        {"no": 36, "type": "Pilihan Ganda", "time": 60, "q": "SKPD membeli kendaraan dinas senilai Rp300.000.000 melalui mekanisme SP2D LS (barang diterima dan dibayar pada saat yang sama). Selain jurnal anggaran Belanja Modal, jurnal finansial yang dicatat PPK-SKPD adalah...", "a": "A. (D) Beban Peralatan dan Mesin Rp300.000.000 / (K) RK-PPKD Rp300.000.000", "b": "B. (D) Peralatan dan Mesin Rp300.000.000 / (K) RK-PPKD Rp300.000.000", "c": "C. (D) Peralatan dan Mesin Rp300.000.000 / (K) Kas di Bendahara Pengeluaran Rp300.000.000", "ans": "B. (D) Peralatan dan Mesin Rp300.000.000 / (K) RK-PPKD Rp300.000.000", "code": "B"},
+        {"no": 39, "type": "Pilihan Ganda", "time": 60, "q": "Saat pemerintah daerah memindahbukukan dana sebesar Rp10 miliar dari RKUD ke rekening Dana Cadangan, jurnal finansial yang dicatat PPKD adalah...", "a": "A. (D) Investasi Jangka Panjang Rp10 miliar / (K) Kas di Kas Daerah Rp10 miliar", "b": "B. (D) Beban Transfer Rp10 miliar / (K) Dana Cadangan Rp10 miliar", "c": "C. (D) Dana Cadangan Rp10 miliar / (K) Kas di Kas Daerah Rp10 miliar", "ans": "C. (D) Dana Cadangan Rp10 miliar / (K) Kas di Kas Daerah Rp10 miliar", "code": "C"},
+        {"no": 40, "type": "Pilihan Ganda", "time": 60, "q": "Aset tetap milik pemerintah daerah yang mengalami rusak berat dan dihentikan dari penggunaan aktif operasional direklasifikasi ke dalam kelompok...", "a": "A. Persediaan", "b": "B. Aset Lain-lain (pos Aset Lainnya)", "c": "C. Konstruksi Dalam Pengerjaan", "ans": "B. Aset Lain-lain (pos Aset Lainnya)", "code": "B"},
+        {"no": 43, "type": "Pilihan Ganda", "time": 60, "q": "Menurut PSAP 10, koreksi kesalahan tidak berulang yang terjadi pada periode sebelumnya dan tidak memengaruhi posisi kas, baik sebelum maupun setelah laporan keuangan terbit, dilakukan dengan cara...", "a": "A. Membetulkan akun-akun neraca terkait pada periode kesalahan ditemukan", "b": "B. Membetulkan akun pendapatan lain-lain dan ekuitas pada periode berjalan", "c": "C. Menyesuaikan kembali Saldo Anggaran Lebih (SAL) pada Laporan Realisasi Anggaran", "ans": "A. Membetulkan akun-akun neraca terkait pada periode kesalahan ditemukan", "code": "A"},
+        {"no": 46, "type": "Pilihan Ganda", "time": 60, "q": "Dalam menyusun Laporan Keuangan Konsolidasian Pemerintah Daerah, jurnal eliminasi untuk menghapus saldo akun timbal balik antara SKPD dan PPKD adalah...", "a": "A. (D) RK-PPKD / (K) RK-SKPD", "b": "B. (D) RK-SKPD / (K) RK-PPKD", "c": "C. (D) Ekuitas / (K) RK-PPKD", "ans": "A. (D) RK-PPKD / (K) RK-SKPD", "code": "A"},
+        {"no": 47, "type": "Pilihan Ganda", "time": 60, "q": "Dalam penyusunan Laporan Keuangan Pemerintah Daerah (LKPD) konsolidasian, laporan keuangan Badan Usaha Milik Daerah (BUMD)...", "a": "A. Digabungkan baris per baris (line-by-line) dengan laporan keuangan SKPD", "b": "B. Tidak dikonsolidasikan baris per baris, melainkan dicatat sebagai investasi dan diungkapkan dalam CaLK", "c": "C. Dieliminasi seluruh aset dan kewajibannya dari Neraca Daerah", "ans": "B. Tidak dikonsolidasikan baris per baris, melainkan dicatat sebagai investasi dan diungkapkan dalam CaLK", "code": "B"},
+        {"no": 37, "type": "Benar / Salah", "time": 60, "q": "Pada akhir tahun anggaran, pencatatan penyusutan peralatan dan mesin di SKPD dijurnal dengan mendebit Beban Penyusutan dan mengkredit Akumulasi Penyusutan.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 41, "type": "Benar / Salah", "time": 60, "q": "Pada saat mereklasifikasi kendaraan dinas rusak berat ke pos Aset Lain-lain, akun Akumulasi Penyusutan kendaraan tersebut ikut didebit untuk menutup saldo akumulasi penyusutan aset yang direklasifikasi.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 42, "type": "Benar / Salah", "time": 60, "q": "Hasil pengelolaan dana cadangan berupa bunga atau jasa giro dapat dikapitalisasi sebagai penambah Dana Cadangan atau dicatat sebagai Lain-lain PAD yang Sah sesuai ketentuan yang berlaku.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 44, "type": "Benar / Salah", "time": 60, "q": "Pada akhir tahun anggaran, bagian pinjaman jangka panjang yang jatuh tempo dalam 12 bulan ke depan direklasifikasi dengan jurnal (D) Utang Jangka Panjang dan (K) Bagian Lancar Utang Jangka Panjang.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 48, "type": "Benar / Salah", "time": 60, "q": "Laporan Arus Kas dan Laporan Perubahan SAL hanya disusun pada tingkat PPKD/Pemerintah Daerah (konsolidasian) dan tidak disusun oleh SKPD biasa.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 49, "type": "Benar / Salah", "time": 60, "q": "Sebelum dilakukan eliminasi, nilai nominal saldo akun RK-PPKD pada SKPD dan RK-SKPD pada PPKD harus sama, meskipun posisi debit dan kreditnya berlawanan. Setelah eliminasi, kedua akun tersebut bersaldo nol dalam kertas kerja konsolidasi.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 30, "type": "Isian Singkat", "time": 60, "q": "Metode penilaian investasi yang digunakan ketika pemerintah daerah memiliki pengaruh signifikan terhadap badan usaha disebut metode...", "a": null, "b": null, "c": null, "ans": "Ekuitas / Metode Ekuitas / Equity Method", "code": "Ekuitas | Metode Ekuitas | Equity Method"},
+        {"no": 35, "type": "Isian Singkat", "time": 60, "q": "Proses penghitungan fisik persediaan di gudang pada setiap akhir periode pelaporan untuk menentukan saldo persediaan disebut...", "a": null, "b": null, "c": null, "ans": "Stock Opname / Stok Opname / Inventarisasi Fisik / Penghitungan Fisik", "code": "Stock Opname | Stok Opname | Inventarisasi Fisik | Penghitungan Fisik"},
+        {"no": 38, "type": "Isian Singkat", "time": 60, "q": "Aset tetap yang masih dalam proses pembangunan dan belum siap digunakan pada tanggal pelaporan dicatat pada pos...", "a": null, "b": null, "c": null, "ans": "Konstruksi Dalam Pengerjaan / KDP", "code": "Konstruksi Dalam Pengerjaan | KDP"},
+        {"no": 45, "type": "Isian Singkat", "time": 60, "q": "Jenis kewajiban pemerintah daerah yang diharapkan dibayar dalam waktu paling lama 12 bulan setelah tanggal pelaporan diklasifikasikan sebagai...", "a": null, "b": null, "c": null, "ans": "Kewajiban Jangka Pendek / Utang Jangka Pendek / Kewajiban Lancar / Utang Lancar", "code": "Kewajiban Jangka Pendek | Utang Jangka Pendek | Kewajiban Lancar | Utang Lancar"},
+        {"no": 50, "type": "Isian Singkat", "time": 60, "q": "Unit yang menggabungkan laporan keuangan seluruh SKPD menjadi laporan keuangan pemda adalah...", "a": null, "b": null, "c": null, "ans": "PPKD / Pejabat Pengelola Keuangan Daerah / SKPKD / Satuan Kerja Pengelola Keuangan Daerah", "code": "PPKD | Pejabat Pengelola Keuangan Daerah | SKPKD | Satuan Kerja Pengelola Keuangan Daerah"}
+      ],
+      duel: [
+        {"no": 1, "type": "Pilihan Ganda", "time": 60, "q": "Dalam sistem akuntansi pemerintah daerah berbasis akrual, laporan keuangan yang disusun menggunakan basis kas adalah...", "a": "A. Laporan Operasional (LO)", "b": "B. Laporan Realisasi Anggaran (LRA)", "c": "C. Laporan Perubahan Ekuitas (LPE)", "ans": "B. Laporan Realisasi Anggaran (LRA)", "code": "B"},
+        {"no": 2, "type": "Pilihan Ganda", "time": 60, "q": "Dalam pelaporan keuangan pemerintah daerah, kedudukan SKPD dan PPKD yang tepat adalah...", "a": "A. SKPD dan PPKD hanya berfungsi sebagai entitas pelaporan", "b": "B. SKPD merupakan entitas pelaporan, sedangkan PPKD hanya bertugas sebagai bendahara", "c": "C. SKPD dan SKPKD menyelenggarakan akuntansi sebagai entitas akuntansi, sedangkan PPKD menyusun laporan keuangan konsolidasian atas nama Pemerintah Daerah sebagai entitas pelaporan", "ans": "C. SKPD dan SKPKD menyelenggarakan akuntansi sebagai entitas akuntansi, sedangkan PPKD menyusun laporan keuangan konsolidasian atas nama Pemerintah Daerah sebagai entitas pelaporan", "code": "C"},
+        {"no": 6, "type": "Pilihan Ganda", "time": 60, "q": "Pada akhir periode akuntansi, seluruh saldo akun Pendapatan-LO dan Beban di SKPD ditutup terlebih dahulu ke akun...", "a": "A. Estimasi Perubahan SAL", "b": "B. Surplus/Defisit-LRA", "c": "C. Surplus/Defisit-LO", "ans": "C. Surplus/Defisit-LO", "code": "C"},
+        {"no": 9, "type": "Pilihan Ganda", "time": 60, "q": "SKPD membayar jasa narasumber seminar melalui mekanisme SP2D LS sebesar Rp15.000.000 (jasa diterima dan dibayar pada saat yang sama). Jurnal finansial (LO) yang dicatat oleh PPK-SKPD adalah...", "a": "A. (D) Beban Jasa Narasumber Rp15.000.000 / (K) Kas di Bendahara Pengeluaran Rp15.000.000", "b": "B. (D) Beban Jasa Narasumber Rp15.000.000 / (K) RK-PPKD Rp15.000.000", "c": "C. (D) Belanja Jasa Narasumber Rp15.000.000 / (K) Estimasi Perubahan SAL Rp15.000.000", "ans": "B. (D) Beban Jasa Narasumber Rp15.000.000 / (K) RK-PPKD Rp15.000.000", "code": "B"},
+        {"no": 10, "type": "Pilihan Ganda", "time": 60, "q": "Pengeluaran anggaran untuk perolehan aset tetap yang memiliki masa manfaat lebih dari 12 bulan dan memenuhi batas minimal kapitalisasi dicatat pada kelompok...", "a": "A. Belanja Modal", "b": "B. Belanja Barang dan Jasa", "c": "C. Belanja Tidak Terduga", "ans": "A. Belanja Modal", "code": "A"},
+        {"no": 13, "type": "Pilihan Ganda", "time": 60, "q": "PPKD menerima transfer Dana Alokasi Umum (DAU) dari Pemerintah Pusat ke RKUD sebesar Rp10 miliar. Jurnal finansial (LO) yang dicatat oleh PPKD adalah...", "a": "A. (D) Estimasi Perubahan SAL / (K) Pendapatan DAU - LRA", "b": "B. (D) Kas di Kas Daerah / (K) Pendapatan DAU - LO", "c": "C. (D) RK-SKPD / (K) Pendapatan DAU - LO", "ans": "B. (D) Kas di Kas Daerah / (K) Pendapatan DAU - LO", "code": "B"},
+        {"no": 16, "type": "Pilihan Ganda", "time": 60, "q": "Transaksi penerimaan dan pengeluaran pembiayaan daerah disajikan dalam laporan keuangan pada komponen...", "a": "A. Laporan Operasional (LO)", "b": "B. Laporan Realisasi Anggaran (LRA)", "c": "C. Laporan Perubahan Ekuitas (LPE)", "ans": "B. Laporan Realisasi Anggaran (LRA)", "code": "B"},
+        {"no": 17, "type": "Pilihan Ganda", "time": 60, "q": "Pemerintah daerah menerima pencairan pinjaman jangka panjang dari bank ke RKUD sebesar Rp2 miliar. Selain jurnal (D) Kas di Kas Daerah / (K) Utang Pinjaman Jangka Panjang, PPKD mencatat jurnal anggaran...", "a": "A. (D) Penerimaan Pembiayaan - Pinjaman Daerah Rp2 miliar / (K) Estimasi Perubahan SAL Rp2 miliar", "b": "B. (D) Kas di Kas Daerah Rp2 miliar / (K) Pendapatan Pinjaman - LRA Rp2 miliar", "c": "C. (D) Estimasi Perubahan SAL Rp2 miliar / (K) Penerimaan Pembiayaan - Pinjaman Daerah Rp2 miliar", "ans": "C. (D) Estimasi Perubahan SAL Rp2 miliar / (K) Penerimaan Pembiayaan - Pinjaman Daerah Rp2 miliar", "code": "C"},
+        {"no": 3, "type": "Benar / Salah", "time": 60, "q": "Pada saat PPKD mencairkan Uang Persediaan (UP) kepada Bendahara Pengeluaran SKPD, jurnal finansial yang dicatat oleh PPKD adalah (D) RK-SKPD dan (K) Kas di Kas Daerah.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 4, "type": "Benar / Salah", "time": 60, "q": "Dalam akuntansi berbasis akrual, pengakuan beban pada Laporan Operasional baru dicatat setelah kas dikeluarkan dari Rekening Kas Umum Daerah (RKUD).", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"},
+        {"no": 7, "type": "Benar / Salah", "time": 60, "q": "Tagihan listrik bulan Desember yang belum dibayar hingga akhir tahun dicatat pada jurnal penyesuaian dengan mendebit Beban Jasa Listrik dan mengkredit Utang Belanja, tanpa jurnal LRA.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 11, "type": "Benar / Salah", "time": 60, "q": "Saat Bendahara Pengeluaran SKPD membayar biaya perjalanan dinas menggunakan Uang Persediaan (UP), jurnal finansial yang dicatat adalah (D) Beban Perjalanan Dinas dan (K) Kas di Bendahara Pengeluaran.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 12, "type": "Benar / Salah", "time": 60, "q": "Pembayaran sewa gedung kantor untuk 1 tahun ke depan yang dicatat menggunakan pendekatan aset akan didebit pada akun Beban Sewa Gedung saat kas dibayarkan.", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"},
+        {"no": 14, "type": "Benar / Salah", "time": 60, "q": "Ketika Bendahara Penerimaan SKPD menyetorkan uang retribusi daerah ke RKUD, PPK-SKPD mencatat jurnal (D) Kas di Bendahara Penerimaan dan (K) RK-PPKD.", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"},
+        {"no": 18, "type": "Benar / Salah", "time": 60, "q": "Saat pemerintah daerah merealisasikan penyertaan modal pada BUMD sebesar Rp1 miliar, PPKD mencatat jurnal anggaran (D) Pengeluaran Pembiayaan - Penyertaan Modal Daerah dan (K) Estimasi Perubahan SAL.", "a": null, "b": null, "c": null, "ans": "Benar", "code": "Benar"},
+        {"no": 19, "type": "Benar / Salah", "time": 60, "q": "Sisa Lebih Perhitungan Anggaran (SiLPA) tahun anggaran sebelumnya yang digunakan untuk menutup defisit APBD tahun berjalan dicatat pada kelompok Pengeluaran Pembiayaan.", "a": null, "b": null, "c": null, "ans": "Salah", "code": "Salah"}
+      ]
+    };
+
+    // Normalize into unified array with permanent cardSlot (1..17 for petak/keluar, 1..16 for duel)
+    const BANK_SOAL = [];
+    ['petak', 'keluar', 'duel'].forEach(cat => {
+      RAW_BANK[cat].forEach((item, idx) => {
+        const options = [];
+        if (item.type === 'Pilihan Ganda') {
+          if (item.a) options.push({ key: 'A', text: item.a });
+          if (item.b) options.push({ key: 'B', text: item.b });
+          if (item.c) options.push({ key: 'C', text: item.c });
+        }
+        const codes = item.code ? item.code.split('|').map(s => s.trim()) : [item.ans];
+
+        BANK_SOAL.push({
+          id: item.no,
+          cardSlot: idx + 1, // Permanent card number (1..17 or 1..16) that NEVER shifts!
+          category: cat,
+          type: item.type,
+          duration: 60, // Always 1 minute (60 seconds)
+          q: item.q,
+          options,
+          ans: item.type === 'Pilihan Ganda' ? item.code.trim() : item.ans,
+          codes,
+          fullAns: item.ans
+        });
+      });
+    });
+
+    /* ============================================================================
+       2. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
+       ============================================================================ */
+    class LudoSoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* ignore audio policy errors */ }
+      }
+
+      click() {
+        this.playTone(540, 'triangle', 0.08, 0.15);
+      }
+
+      shuffle() {
+        for (let i = 0; i < 6; i++) {
+          this.playTone(260 + i * 55, 'triangle', 0.07, 0.1, i * 0.09);
+        }
+      }
+
+      flip() {
+        this.playTone(420, 'sine', 0.12, 0.15, 0);
+        this.playTone(680, 'triangle', 0.16, 0.15, 0.08);
+      }
+
+      tick() {
+        this.playTone(880, 'sine', 0.05, 0.08);
+      }
+
+      lock() {
+        this.playTone(520, 'square', 0.09, 0.1, 0);
+        this.playTone(780, 'square', 0.12, 0.1, 0.07);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0.18, 0);
+        this.playTone(659.25, 'triangle', 0.14, 0.18, 0.1);
+        this.playTone(783.99, 'triangle', 0.25, 0.2, 0.2);
+      }
+
+      wrong() {
+        this.playTone(300, 'sawtooth', 0.18, 0.14, 0);
+        this.playTone(220, 'sawtooth', 0.28, 0.14, 0.14);
+      }
+    }
+
+    const sfx = new LudoSoundEngine();
+
+    /* ============================================================================
+       3. APPLICATION STATE & PERSISTENCE
+       ============================================================================ */
+    const STORAGE_KEY = 'ludora_used_ids_v2';
+    let usedQuestionIds = new Set();
+    let currentCategory = null; // 'petak' | 'keluar' | 'duel'
+    let currentDeckOrder = [];  // array of remaining question objects in current shuffled order
+    let activeQuestion = null;
+    let isCardFlipping = false;
+
+    // Single Question Timer State
+    let singleTimerInterval = null;
+    let singleTimeRemaining = 60;
+    let singleTotalDuration = 60;
+    let singleAnswered = false;
+
+    // Duel State
+    let duelTimerInterval = null;
+    let duelStartTime = 0;
+    let duelDuration = 60;
+    let duelTopRotated = true; // Default 180 degrees facing top player
+    let duelStarted = false;
+    let duelEnded = false;
+    let duelP1 = { answered: false, choice: null, display: null, timeSec: null };
+    let duelP2 = { answered: false, choice: null, display: null, timeSec: null };
+
+    function loadUsedIds() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            usedQuestionIds = new Set(parsed);
+          }
+        }
+      } catch (e) {
+        usedQuestionIds = new Set();
+      }
+    }
+
+    function saveUsedIds() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...usedQuestionIds]));
+      } catch (e) { /* ignore storage quota errors */ }
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const mins = Math.floor(s / 60);
+      const remSecs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+    }
+
+    /* ============================================================================
+       4. SPLASH SCREEN, SOUND & SMART CHROME MOBILE FULLSCREEN CONTROLS
+       ============================================================================ */
+    let splashDismissed = false;
+
+    function enterApp() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      sfx.click();
+      const splash = document.getElementById('splash-screen');
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 450);
+    }
+
+    window.addEventListener('load', () => {
+      loadUsedIds();
+
+      const bar = document.getElementById('splash-progress');
+      setTimeout(() => { if (bar) bar.style.width = '55%'; }, 250);
+      setTimeout(() => { if (bar) bar.style.width = '100%'; }, 900);
+      setTimeout(() => { enterApp(); }, 1850);
+    });
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (sfx.enabled) {
+        icon.textContent = '🔊';
+        label.textContent = 'Suara Aktif';
+        sfx.click();
+        showToast('Efek suara diaktifkan');
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Suara Mati';
+        showToast('Efek suara dimatikan');
+      }
+    }
+
+    function isInsideIframe() {
+      try {
+        return window.self !== window.top;
+      } catch (e) {
+        return true;
+      }
+    }
+
+    async function toggleFullScreen() {
+      sfx.click();
+      const docEl = document.documentElement;
+      const isNativeFS = !!(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
+      );
+      const isPseudoFS = document.body.classList.contains('pseudo-fullscreen');
+
+      if (!isNativeFS && !isPseudoFS) {
+        // Attempt native Fullscreen API first (hides Chrome Android address bar!)
+        let nativeSuccess = false;
+        try {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen({ navigationUI: 'hide' });
+            nativeSuccess = true;
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+            nativeSuccess = true;
+          } else if (docEl.msRequestFullscreen) {
+            docEl.msRequestFullscreen();
+            nativeSuccess = true;
+          }
+        } catch (err) {
+          nativeSuccess = false;
+        }
+
+        // Lock portrait orientation if supported by mobile browser
+        if (nativeSuccess && screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('portrait').catch(() => {});
+        }
+
+        // Check shortly if native fullscreen was blocked (e.g., inside Google Sites iframe without allowfullscreen)
+        setTimeout(() => {
+          const activeNative = !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement ||
+            document.msFullscreenElement
+          );
+          if (!activeNative) {
+            document.body.classList.add('pseudo-fullscreen');
+            updateFullScreenButtonUI(true);
+            window.scrollTo(0, 1);
+            if (isInsideIframe()) {
+              showToast('Layar penuh aktif! Untuk menghilangkan bar Chrome sepenuhnya, buka link ini langsung di tab Chrome baru.');
+            } else {
+              showToast('Mode layar penuh diaktifkan');
+            }
+          } else {
+            updateFullScreenButtonUI(true);
+          }
+        }, 180);
+      } else {
+        // Exit Fullscreen
+        if (isNativeFS) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            else if (document.msExitFullscreen) document.msExitFullscreen();
+          } catch (e) { /* ignore */ }
+        }
+        document.body.classList.remove('pseudo-fullscreen');
+        updateFullScreenButtonUI(false);
+        showToast('Keluar dari mode layar penuh');
+      }
+    }
+
+    function updateFullScreenButtonUI(isFS) {
+      const expandIcon = document.getElementById('fs-icon-expand');
+      const compressIcon = document.getElementById('fs-icon-compress');
+      const label = document.getElementById('fs-label');
+      const btn = document.getElementById('btn-fullscreen');
+
+      if (isFS) {
+        expandIcon.classList.add('hidden');
+        compressIcon.classList.remove('hidden');
+        label.textContent = 'Keluar Full Screen';
+        btn.className = 'btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+      } else {
+        expandIcon.classList.remove('hidden');
+        compressIcon.classList.add('hidden');
+        label.textContent = 'Full Screen';
+        btn.className = 'btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+      }
+    }
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+        if (!isFS) document.body.classList.remove('pseudo-fullscreen');
+        updateFullScreenButtonUI(isFS);
+      });
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2800);
+    }
+
+    /* ============================================================================
+       5. NAVIGATION & PER-CATEGORY RESET MODALS
+       ============================================================================ */
+    function hideAllViews() {
+      clearInterval(singleTimerInterval);
+      clearInterval(duelTimerInterval);
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-deck').classList.add('hidden');
+      document.getElementById('view-single').classList.add('hidden');
+      document.getElementById('view-duel').classList.add('hidden');
+      document.getElementById('app-header').classList.remove('hidden');
+    }
+
+    function goHome() {
+      sfx.click();
+      hideAllViews();
+      document.getElementById('view-home').classList.remove('hidden');
+    }
+
+    function openCategoryResetModal() {
+      if (!currentCategory) return;
+      sfx.click();
+      const meta = CATEGORY_META[currentCategory];
+      document.getElementById('reset-modal-title').textContent = `Reset ${meta.title}?`;
+      document.getElementById('reset-modal-desc').textContent =
+        `Seluruh kartu pada kategori ${meta.badge} yang sudah terbuka akan dikembalikan seperti semula.`;
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      sfx.click();
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetCategory() {
+      closeResetModal();
+      resetCategoryOnly();
+    }
+
+    function resetCategoryOnly() {
+      if (!currentCategory) return;
+      sfx.shuffle();
+      BANK_SOAL.filter(q => q.category === currentCategory).forEach(q => usedQuestionIds.delete(q.id));
+      saveUsedIds();
+      selectCategory(currentCategory);
+      showToast(`Kartu ${CATEGORY_META[currentCategory].badge} berhasil di-reset!`);
+    }
+
+    /* ============================================================================
+       6. CATEGORY SELECTION, PERMANENT CARD NUMBERS & SHUFFLE + 3D FLIP
+       ============================================================================ */
+    const CATEGORY_META = {
+      petak: {
+        title: 'Kartu Soal Petak (?)',
+        badge: 'Soal Petak (?)',
+        bgClass: 'bg-[#1F6AE1]',
+        borderClass: 'border-[#1F6AE1]',
+        shadowClass: 'shadow-[0_6px_0_#144CA8]',
+        icon: '?'
+      },
+      keluar: {
+        title: 'Kartu Soal Keluar Area Awal',
+        badge: 'Soal Keluar Area Awal',
+        bgClass: 'bg-[#C9D914]',
+        borderClass: 'border-[#C9D914]',
+        shadowClass: 'shadow-[0_6px_0_#9EAB0A]',
+        icon: '<svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>'
+      },
+      duel: {
+        title: 'Kartu Duel Cepat',
+        badge: 'Duel Cepat',
+        bgClass: 'bg-[#DE2B26]',
+        borderClass: 'border-[#DE2B26]',
+        shadowClass: 'shadow-[0_6px_0_#A61B17]',
+        icon: '⚡'
+      }
+    };
+
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function selectCategory(cat) {
+      sfx.click();
+      currentCategory = cat;
+      isCardFlipping = false;
+      hideAllViews();
+
+      const deckView = document.getElementById('view-deck');
+      deckView.classList.remove('hidden');
+
+      const meta = CATEGORY_META[cat];
+      const badgeEl = document.getElementById('deck-badge');
+      badgeEl.className = `px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide ${meta.bgClass} ${cat === 'keluar' ? 'text-slate-900' : 'text-white'}`;
+      badgeEl.textContent = meta.badge;
+      document.getElementById('deck-title').textContent = meta.title;
+
+      // Filter only unused questions, preserving each card's permanent cardSlot number!
+      const available = BANK_SOAL.filter(q => q.category === cat && !usedQuestionIds.has(q.id));
+      currentDeckOrder = fisherYatesShuffle(available);
+
+      renderDeckCards(true);
+    }
+
+    function renderDeckCards(autoShuffle = false) {
+      const grid = document.getElementById('card-grid');
+      const emptyBox = document.getElementById('deck-empty');
+      grid.innerHTML = '';
+
+      if (currentDeckOrder.length === 0) {
+        emptyBox.classList.remove('hidden');
+        grid.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      const meta = CATEGORY_META[currentCategory];
+
+      currentDeckOrder.forEach((qObj, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card-perspective aspect-[3/4] w-full';
+
+        // Random shuffle offsets for playful card shuffle animation
+        const sx1 = (Math.random() * 34 - 17).toFixed(0) + 'px';
+        const sy1 = (Math.random() * 28 - 14).toFixed(0) + 'px';
+        const sr1 = (Math.random() * 18 - 9).toFixed(0) + 'deg';
+        const sx2 = (Math.random() * 34 - 17).toFixed(0) + 'px';
+        const sy2 = (Math.random() * 28 - 14).toFixed(0) + 'px';
+        const sr2 = (Math.random() * 18 - 9).toFixed(0) + 'deg';
+
+        // Permanent card number (qObj.cardSlot) never shifts when other cards are taken!
+        wrapper.innerHTML = `
+          <div id="ludo-card-${idx}"
+               style="--sx1:${sx1};--sy1:${sy1};--sr1:${sr1};--sx2:${sx2};--sy2:${sy2};--sr2:${sr2};"
+               onclick="pickCard(${idx})"
+               class="ludo-card w-full h-full">
+            <!-- CARD BACK (FACE DOWN) -->
+            <div class="card-face absolute inset-0 bg-white border-4 ${meta.borderClass} ${meta.shadowClass} p-2 flex flex-col justify-between overflow-hidden">
+              <div class="h-2 w-full rounded-full ludo-stripe"></div>
+              <div class="flex-1 my-1.5 rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-2 text-center relative">
+                <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl ${meta.bgClass} ${currentCategory === 'keluar' ? 'text-slate-900' : 'text-white'} flex items-center justify-center font-display fl-2xl-3xl font-bold shadow-md">
+                  ${meta.icon}
+                </div>
+                <span class="mt-2 font-display font-bold fl-sm-base text-slate-800">KARTU SOAL</span>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ketuk Buka</span>
+              </div>
+              <div class="flex justify-center gap-1.5 pb-0.5">
+                <span class="w-2 h-2 rounded-full bg-[#C9D914]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1EA348]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1F6AE1]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#DE2B26]"></span>
+              </div>
+            </div>
+
+            <!-- CARD FRONT (REVEALED ON FLIP) -->
+            <div class="card-face card-front absolute inset-0 bg-slate-900 text-white border-4 border-amber-400 p-3 flex flex-col items-center justify-center text-center shadow-2xl">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs uppercase">
+                ${qObj.type}
+              </span>
+              <div class="font-display fl-xl-2xl font-bold mt-2 text-white">
+                ${meta.icon}
+              </div>
+              <div class="mt-1 text-xs font-semibold text-slate-300">
+                ⏱ 1 Menit
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(wrapper);
+      });
+
+      if (autoShuffle) {
+        triggerShuffleAnimation();
+      }
+    }
+
+    function shuffleDeckCards() {
+      if (isCardFlipping || currentDeckOrder.length <= 1) return;
+      currentDeckOrder = fisherYatesShuffle(currentDeckOrder);
+      renderDeckCards(true);
+    }
+
+    function triggerShuffleAnimation() {
+      sfx.shuffle();
+      const g = document.getElementById('card-grid').getBoundingClientRect();
+      const gx = g.left + g.width / 2, gy = g.top + g.height / 2;
+      const cards = document.querySelectorAll('.ludo-card');
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--dx', `${(gx - (r.left + r.width / 2)).toFixed(0)}px`);
+        c.style.setProperty('--dy', `${(gy - (r.top + r.height / 2)).toFixed(0)}px`);
+        c.style.setProperty('--rot', `${(Math.random() * 30 - 15).toFixed(0)}deg`);
+        c.classList.remove('shuffling');
+        void c.offsetWidth;
+        c.style.animationDelay = `${Math.min(i * 45, 700)}ms`;
+        c.classList.add('shuffling');
+      });
+      setTimeout(() => {
+        cards.forEach(c => { c.classList.remove('shuffling'); c.style.animationDelay = ''; });
+      }, 1300 + Math.min(cards.length * 45, 700));
+    }
+
+    function pickCard(index) {
+      if (isCardFlipping) return;
+      const cardEl = document.getElementById(`ludo-card-${index}`);
+      if (!cardEl || cardEl.classList.contains('shuffling')) return;
+
+      isCardFlipping = true;
+      sfx.flip();
+
+      // Flip the chosen card 180 degrees
+      cardEl.classList.add('flipped');
+
+      const chosenQuestion = currentDeckOrder[index];
+
+      // Mark question as used immediately so this permanent card number disappears next time
+      usedQuestionIds.add(chosenQuestion.id);
+      saveUsedIds();
+
+      setTimeout(() => {
+        activeQuestion = chosenQuestion;
+        isCardFlipping = false;
+        if (chosenQuestion.category === 'duel') {
+          prepareDuelScreen(chosenQuestion);
+        } else {
+          startSingleQuestion(chosenQuestion);
+        }
+      }, 820);
+    }
+
+    /* ============================================================================
+       7. SINGLE QUESTION LOGIC (SOAL PETAK (?) & SOAL KELUAR AREA AWAL)
+       ============================================================================ */
+    function startSingleQuestion(q) {
+      hideAllViews();
+      document.getElementById('view-single').classList.remove('hidden');
+
+      const meta = CATEGORY_META[q.category];
+      const catBadge = document.getElementById('single-cat-badge');
+      catBadge.className = `px-3.5 py-1.5 rounded-xl fl-xs-sm font-extrabold ${meta.bgClass} ${q.category === 'keluar' ? 'text-slate-900' : 'text-white'}`;
+      catBadge.textContent = meta.badge;
+
+      document.getElementById('single-type-badge').textContent = q.type;
+      document.getElementById('single-question-text').textContent = q.q;
+
+      // Reset Result Box
+      const resultBox = document.getElementById('single-result-box');
+      resultBox.classList.add('hidden');
+
+      // Render Answer Controls
+      const area = document.getElementById('single-answer-area');
+      area.innerHTML = '';
+      singleAnswered = false;
+
+      if (q.type === 'Pilihan Ganda') {
+        const list = document.createElement('div');
+        list.className = 'grid grid-cols-1 gap-3';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-ludo single-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-[#1F6AE1] font-bold fl-sm-lg text-slate-900 transition-all shadow-sm';
+          btn.dataset.key = opt.key;
+          btn.textContent = opt.text;
+          btn.onclick = () => submitSingleAnswer(opt.key, opt.text);
+          list.appendChild(btn);
+        });
+        area.appendChild(list);
+      } else if (q.type === 'Benar / Salah') {
+        area.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button type="button" onclick="submitSingleAnswer('Benar', 'Benar')" class="btn-ludo single-opt-btn p-5 sm:p-6 rounded-2xl bg-[#1EA348] hover:bg-[#147A34] text-white border-b-4 border-[#147A34] font-display fl-2xl-3xl font-bold shadow-md flex items-center justify-center gap-3">
+              <span>✓</span>
+              <span>BENAR</span>
+            </button>
+            <button type="button" onclick="submitSingleAnswer('Salah', 'Salah')" class="btn-ludo single-opt-btn p-5 sm:p-6 rounded-2xl bg-[#DE2B26] hover:bg-[#A61B17] text-white border-b-4 border-[#A61B17] font-display fl-2xl-3xl font-bold shadow-md flex items-center justify-center gap-3">
+              <span>✕</span>
+              <span>SALAH</span>
+            </button>
+          </div>
+        `;
+      } else if (q.type === 'Isian Singkat') {
+        area.innerHTML = `
+          <form onsubmit="handleShortAnswerSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+            <input id="single-short-input" type="text" autocomplete="off" placeholder="Ketik jawaban singkat Anda di sini..."
+              class="flex-1 px-5 py-4 rounded-2xl bg-slate-50 border-2 border-slate-300 focus:border-[#1F6AE1] focus:bg-white focus:outline-none fl-base-lg font-bold text-slate-900" />
+            <button type="submit" class="btn-ludo px-7 py-4 rounded-2xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white font-extrabold fl-base-lg shadow-md shrink-0">
+              Kirim Jawaban
+            </button>
+          </form>
+        `;
+        setTimeout(() => {
+          const inp = document.getElementById('single-short-input');
+          if (inp) inp.focus();
+        }, 120);
+      }
+
+      // Start 1-Minute (60s) Countdown Timer
+      singleTotalDuration = 60;
+      singleTimeRemaining = 60;
+      updateSingleTimerUI();
+
+      let lastWholeSec = Math.ceil(singleTimeRemaining);
+      const startTs = performance.now();
+
+      singleTimerInterval = setInterval(() => {
+        if (singleAnswered) return;
+        const elapsed = (performance.now() - startTs) / 1000;
+        singleTimeRemaining = Math.max(0, singleTotalDuration - elapsed);
+        updateSingleTimerUI();
+
+        const currWhole = Math.ceil(singleTimeRemaining);
+        if (currWhole < lastWholeSec && currWhole <= 10 && currWhole > 0) {
+          sfx.tick();
+        }
+        lastWholeSec = currWhole;
+
+        if (singleTimeRemaining <= 0) {
+          clearInterval(singleTimerInterval);
+          submitSingleAnswer(null, null, true);
+        }
+      }, 60);
+    }
+
+    function updateSingleTimerUI() {
+      const txt = document.getElementById('single-timer-text');
+      const bar = document.getElementById('single-timer-bar');
+      const box = document.getElementById('single-timer-box');
+
+      txt.textContent = formatMMSS(singleTimeRemaining);
+      const pct = Math.max(0, (singleTimeRemaining / singleTotalDuration) * 100);
+      bar.style.width = `${pct}%`;
+
+      if (pct > 40) {
+        bar.className = 'h-full bg-[#1EA348] transition-all duration-75';
+        box.className = 'flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-900 text-white font-display fl-xl-2xl font-bold shadow-inner';
+      } else if (pct > 18) {
+        bar.className = 'h-full bg-[#C9D914] transition-all duration-75';
+        box.className = 'flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-600 text-white font-display fl-xl-2xl font-bold shadow-inner';
+      } else {
+        bar.className = 'h-full bg-[#DE2B26] transition-all duration-75';
+        box.className = 'flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#DE2B26] text-white font-display fl-xl-2xl font-bold shadow-inner animate-pulse';
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function handleShortAnswerSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('single-short-input');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) {
+        showToast('Silakan ketik jawaban terlebih dahulu!');
+        return;
+      }
+      submitSingleAnswer(val, val, false);
+    }
+
+    function getPawnConsequenceText(category, isCorrect) {
+      if (category === 'petak') {
+        return isCorrect
+          ? '🚀 Pionmu bisa langsung menuju ke kotak aman terdekat di depan!'
+          : '⬅️ Pionmu harus mundur ke kotak aman terdekat di belakang!';
+      } else {
+        // category === 'keluar'
+        return isCorrect
+          ? '🎲 Selamat! Kamu mendapat kesempatan melempar dadu 1 kali lagi!'
+          : '🛑 Mohon maaf, giliranmu sudah habis!';
+      }
+    }
+
+    function submitSingleAnswer(userKey, userDisplay, isTimeout = false) {
+      if (singleAnswered) return;
+      singleAnswered = true;
+      clearInterval(singleTimerInterval);
+
+      const q = activeQuestion;
+      let isCorrect = false;
+
+      if (!isTimeout && userKey !== null) {
+        if (q.type === 'Isian Singkat') {
+          const normUser = normalizeText(userKey);
+          isCorrect = q.codes.some(code => normalizeText(code) === normUser);
+        } else {
+          isCorrect = String(userKey).toLowerCase() === String(q.ans).toLowerCase();
+        }
+      }
+
+      // Disable inputs
+      document.querySelectorAll('.single-opt-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-60', 'cursor-not-allowed');
+      });
+      const shortInp = document.getElementById('single-short-input');
+      if (shortInp) shortInp.disabled = true;
+
+      // Show Immediate Result Box
+      const resultBox = document.getElementById('single-result-box');
+      const icon = document.getElementById('single-result-icon');
+      const title = document.getElementById('single-result-title');
+      const userText = document.getElementById('single-result-user');
+      const pawnRule = document.getElementById('single-pawn-rule');
+      const correctText = document.getElementById('single-correct-answer');
+
+      resultBox.classList.remove('hidden');
+      correctText.textContent = q.fullAns;
+      pawnRule.textContent = getPawnConsequenceText(q.category, isCorrect);
+
+      if (isTimeout) {
+        sfx.wrong();
+        resultBox.className = 'mt-6 rounded-2xl p-5 border-2 border-amber-400 bg-amber-50 text-amber-950 animate-pop-in';
+        icon.className = 'w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-2xl shrink-0 font-bold text-white';
+        icon.textContent = '⏰';
+        title.textContent = 'Kehabisan Waktu!';
+        userText.textContent = 'Waktu 1 menit telah habis sebelum jawaban dikirim.';
+        pawnRule.className = 'mt-3 p-3.5 rounded-xl font-extrabold fl-sm-base border-2 border-red-300 bg-red-100/80 text-red-900';
+      } else if (isCorrect) {
+        sfx.correct();
+        resultBox.className = 'mt-6 rounded-2xl p-5 border-2 border-[#1EA348] bg-emerald-50 text-emerald-950 animate-pop-in';
+        icon.className = 'w-12 h-12 rounded-2xl bg-[#1EA348] flex items-center justify-center text-2xl shrink-0 font-bold text-white';
+        icon.textContent = '✓';
+        title.textContent = 'Jawaban Benar!';
+        userText.textContent = `Jawaban Anda: ${userDisplay}`;
+        pawnRule.className = 'mt-3 p-3.5 rounded-xl font-extrabold fl-sm-base border-2 border-emerald-400 bg-emerald-100 text-emerald-950';
+      } else {
+        sfx.wrong();
+        resultBox.className = 'mt-6 rounded-2xl p-5 border-2 border-[#DE2B26] bg-red-50 text-red-950 animate-pop-in';
+        icon.className = 'w-12 h-12 rounded-2xl bg-[#DE2B26] flex items-center justify-center text-2xl shrink-0 font-bold text-white';
+        icon.textContent = '✕';
+        title.textContent = 'Jawaban Salah!';
+        userText.textContent = `Jawaban Anda: ${userDisplay}`;
+        pawnRule.className = 'mt-3 p-3.5 rounded-xl font-extrabold fl-sm-base border-2 border-red-300 bg-red-100 text-red-950';
+      }
+    }
+
+    /* ============================================================================
+       8. DUEL CEPAT SPLIT-SCREEN LOGIC (READY BUTTON, OPPOSITE FACING, 60S TIMER)
+       ============================================================================ */
+    function prepareDuelScreen(q) {
+      hideAllViews();
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('view-duel').classList.remove('hidden');
+
+      duelStarted = false;
+      duelEnded = false;
+      duelDuration = 60;
+      duelP1 = { answered: false, choice: null, display: null, timeSec: null };
+      duelP2 = { answered: false, choice: null, display: null, timeSec: null };
+
+      // Ensure Top Panel faces Top Player (180 deg) by default
+      duelTopRotated = true;
+      document.getElementById('duel-p1-panel').classList.add('duel-top-rotated');
+
+      // Show Ready Overlay first (timer does NOT start yet!)
+      document.getElementById('duel-ready-overlay').classList.remove('hidden');
+
+      // Reset Overlays & Status
+      document.getElementById('duel-p1-lock').classList.add('hidden');
+      document.getElementById('duel-p2-lock').classList.add('hidden');
+      document.getElementById('duel-p1-result').classList.add('hidden');
+      document.getElementById('duel-p2-result').classList.add('hidden');
+
+      document.getElementById('duel-p1-qtype').textContent = q.type;
+      document.getElementById('duel-p2-qtype').textContent = q.type;
+      document.getElementById('duel-p1-status').textContent = 'Siap Rebutan!';
+      document.getElementById('duel-p2-status').textContent = 'Siap Rebutan!';
+
+      document.getElementById('duel-p1-question').textContent = q.q;
+      document.getElementById('duel-p2-question').textContent = q.q;
+
+      renderDuelOptions('p1', q);
+      renderDuelOptions('p2', q);
+      updateDuelTimerUI(duelDuration);
+    }
+
+    function beginDuelCountdown() {
+      if (duelStarted) return;
+      duelStarted = true;
+      sfx.flip();
+      document.getElementById('duel-ready-overlay').classList.add('hidden');
+
+      duelStartTime = performance.now();
+      let lastSec = Math.ceil(duelDuration);
+
+      duelTimerInterval = setInterval(() => {
+        if (duelEnded) return;
+        const elapsed = (performance.now() - duelStartTime) / 1000;
+        const rem = Math.max(0, duelDuration - elapsed);
+        updateDuelTimerUI(rem);
+
+        const currSec = Math.ceil(rem);
+        if (currSec < lastSec && currSec <= 10 && currSec > 0) {
+          sfx.tick();
+        }
+        lastSec = currSec;
+
+        if (rem <= 0) {
+          clearInterval(duelTimerInterval);
+          evaluateDuelWinner(true);
+        }
+      }, 50);
+    }
+
+    // Tombol simetris: telunjuk = pilihan 1 (A / Benar), tengah = 2 (B / Salah), manis = 3 (C)
+    const DUEL_KEYS = {
+      p1: [{ code: 'KeyF', label: 'F' }, { code: 'KeyD', label: 'D' }, { code: 'KeyS', label: 'S' }],
+      p2: [{ code: 'KeyJ', label: 'J' }, { code: 'KeyK', label: 'K' }, { code: 'KeyL', label: 'L' }]
+    };
+    const keycap = (player, i) => `<kbd class="duel-keycap">${DUEL_KEYS[player][i].label}</kbd>`;
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-duel').classList.contains('hidden')) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!duelStarted) {
+        const ready = !document.getElementById('duel-ready-overlay').classList.contains('hidden');
+        if (ready && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); beginDuelCountdown(); }
+        return;
+      }
+      if (duelEnded) return;
+      for (const player of ['p1', 'p2']) {
+        const i = DUEL_KEYS[player].findIndex(k => k.code === e.code);
+        if (i < 0) continue;
+        const q = activeQuestion;
+        const opt = q.type === 'Pilihan Ganda' ? q.options[i] : (i < 2 ? { key: ['Benar', 'Salah'][i], text: ['Benar', 'Salah'][i] } : null);
+        if (!opt) return;
+        e.preventDefault();
+        registerDuelAnswer(player, opt.key, opt.text);
+        return;
+      }
+    });
+
+    function renderDuelOptions(player, q) {
+      const container = document.getElementById(`duel-${player}-options`);
+      container.innerHTML = '';
+
+      if (q.type === 'Pilihan Ganda') {
+        container.className = 'grid grid-cols-1 gap-1.5 sm:gap-2 shrink-0 max-w-4xl w-full mx-auto';
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-ludo duel-opt duel-${player}-btn w-full text-left px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white hover:bg-slate-100 border-2 ${player === 'p1' ? 'border-blue-300 active:bg-blue-100' : 'border-red-300 active:bg-red-100'} font-bold fl-xs-base text-slate-900 shadow-sm leading-tight`;
+          btn.innerHTML = keycap(player, i) + '<span></span>';
+          btn.lastChild.textContent = opt.text;
+          btn.onclick = () => registerDuelAnswer(player, opt.key, opt.text);
+          container.appendChild(btn);
+        });
+      } else {
+        // Benar / Salah
+        container.className = 'grid grid-cols-2 gap-2.5 sm:gap-4 shrink-0 max-w-2xl w-full mx-auto';
+        container.innerHTML = `
+          <button type="button" onclick="registerDuelAnswer('${player}', 'Benar', 'Benar')" class="btn-ludo duel-${player}-btn py-3 sm:py-4 rounded-2xl bg-[#1EA348] hover:bg-[#147A34] text-white border-b-4 border-[#147A34] font-display fl-lg-2xl font-bold shadow">
+            ${keycap(player, 0)}✓ BENAR
+          </button>
+          <button type="button" onclick="registerDuelAnswer('${player}', 'Salah', 'Salah')" class="btn-ludo duel-${player}-btn py-3 sm:py-4 rounded-2xl bg-[#DE2B26] hover:bg-[#A61B17] text-white border-b-4 border-[#A61B17] font-display fl-lg-2xl font-bold shadow">
+            ${keycap(player, 1)}✕ SALAH
+          </button>
+        `;
+      }
+    }
+
+    function updateDuelTimerUI(rem) {
+      const pill = document.getElementById('duel-timer-pill');
+      pill.textContent = formatMMSS(rem);
+      if (rem <= 10 && duelStarted) {
+        pill.classList.add('animate-pulse', 'bg-red-600');
+      } else {
+        pill.classList.remove('animate-pulse');
+      }
+    }
+
+    function toggleDuelTopFlip() {
+      sfx.click();
+      duelTopRotated = !duelTopRotated;
+      const p1Panel = document.getElementById('duel-p1-panel');
+      if (duelTopRotated) {
+        p1Panel.classList.add('duel-top-rotated');
+        showToast('Panel atas menghadap pemain atas (180°)');
+      } else {
+        p1Panel.classList.remove('duel-top-rotated');
+        showToast('Panel atas menghadap normal (0°)');
+      }
+    }
+
+    function registerDuelAnswer(player, choiceKey, displayText) {
+      if (!duelStarted || duelEnded) return;
+      const elapsedSec = (performance.now() - duelStartTime) / 1000;
+
+      if (player === 'p1') {
+        if (duelP1.answered) return;
+        duelP1 = { answered: true, choice: choiceKey, display: displayText, timeSec: elapsedSec };
+        sfx.lock();
+        document.getElementById('duel-p1-status').textContent = 'Terkunci!';
+        document.getElementById('duel-p1-lock-time').textContent = `Tercatat dalam ${elapsedSec.toFixed(2)} detik`;
+        document.getElementById('duel-p1-lock').classList.remove('hidden');
+      } else {
+        if (duelP2.answered) return;
+        duelP2 = { answered: true, choice: choiceKey, display: displayText, timeSec: elapsedSec };
+        sfx.lock();
+        document.getElementById('duel-p2-status').textContent = 'Terkunci!';
+        document.getElementById('duel-p2-lock-time').textContent = `Tercatat dalam ${elapsedSec.toFixed(2)} detik`;
+        document.getElementById('duel-p2-lock').classList.remove('hidden');
+      }
+
+      // ONLY evaluate once BOTH players have locked in their answer!
+      if (duelP1.answered && duelP2.answered) {
+        clearInterval(duelTimerInterval);
+        setTimeout(() => {
+          evaluateDuelWinner(false);
+        }, 350);
+      }
+    }
+
+    function renderIndividualDuelResult(player, won, playerData, isCorrect, q, reasonNote) {
+      const overlay = document.getElementById(`duel-${player}-result`);
+      const card = document.getElementById(`duel-${player}-res-card`);
+      const badge = document.getElementById(`duel-${player}-res-badge`);
+      const title = document.getElementById(`duel-${player}-res-title`);
+      const pawn = document.getElementById(`duel-${player}-res-pawn`);
+      const detail = document.getElementById(`duel-${player}-res-detail`);
+      const keyEl = document.getElementById(`duel-${player}-res-key`);
+
+      overlay.classList.remove('hidden');
+
+      const ansLabel = playerData.answered
+        ? `${playerData.display} (${playerData.timeSec.toFixed(2)} dtk)`
+        : 'Tidak menjawab (waktu habis)';
+
+      detail.textContent = `Jawabanmu: ${ansLabel}`;
+      keyEl.textContent = `Kunci Benar: ${q.fullAns}`;
+
+      if (won) {
+        overlay.className = 'absolute inset-0 z-30 bg-emerald-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 text-center overflow-y-auto animate-pop-in';
+        card.className = 'w-full max-w-xl rounded-2xl bg-white border-4 border-[#1EA348] p-4 sm:p-5 shadow-2xl';
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-1.5 bg-emerald-100 text-emerald-800';
+        badge.textContent = '🏆 PEMENANG DUEL';
+        title.textContent = 'JAWABAN BENAR & TERCEPAT!';
+        pawn.className = 'mt-1.5 px-3 py-2 rounded-xl font-extrabold fl-xs-sm border-2 border-emerald-400 bg-emerald-50 text-emerald-950';
+        pawn.textContent = '🛡️ Pionmu tetap bertahan di petak!';
+      } else {
+        overlay.className = 'absolute inset-0 z-30 bg-red-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 text-center overflow-y-auto animate-pop-in';
+        card.className = 'w-full max-w-xl rounded-2xl bg-white border-4 border-[#DE2B26] p-4 sm:p-5 shadow-2xl';
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-1.5 bg-red-100 text-red-800';
+        badge.textContent = isCorrect ? '⏱ KALAH CEPAT' : '❌ JAWABAN SALAH';
+        title.textContent = reasonNote;
+        pawn.className = 'mt-1.5 px-3 py-2 rounded-xl font-extrabold fl-xs-sm border-2 border-red-300 bg-red-50 text-red-950';
+        pawn.textContent = '🏠 Pionmu harus kembali ke area awal!';
+      }
+    }
+
+    function evaluateDuelWinner(isTimeout) {
+      if (duelEnded) return;
+      duelEnded = true;
+      clearInterval(duelTimerInterval);
+
+      const q = activeQuestion;
+      const p1Correct = duelP1.answered && duelP1.choice.toLowerCase() === q.ans.toLowerCase();
+      const p2Correct = duelP2.answered && duelP2.choice.toLowerCase() === q.ans.toLowerCase();
+
+      let p1Won = false;
+      let p2Won = false;
+      let p1LoseNote = 'JAWABANMU SALAH!';
+      let p2LoseNote = 'JAWABANMU SALAH!';
+
+      if (p1Correct && p2Correct) {
+        sfx.correct();
+        if (duelP1.timeSec <= duelP2.timeSec) {
+          p1Won = true;
+          p2Won = false;
+          p2LoseNote = 'BENAR, TAPI LAWAN LEBIH CEPAT!';
+        } else {
+          p1Won = false;
+          p2Won = true;
+          p1LoseNote = 'BENAR, TAPI LAWAN LEBIH CEPAT!';
+        }
+      } else if (p1Correct && !p2Correct) {
+        sfx.correct();
+        p1Won = true;
+        p2Won = false;
+        p2LoseNote = duelP2.answered ? 'JAWABANMU SALAH!' : 'KEHABISAN WAKTU!';
+      } else if (!p1Correct && p2Correct) {
+        sfx.correct();
+        p1Won = false;
+        p2Won = true;
+        p1LoseNote = duelP1.answered ? 'JAWABANMU SALAH!' : 'KEHABISAN WAKTU!';
+      } else {
+        sfx.wrong();
+        p1Won = false;
+        p2Won = false;
+        p1LoseNote = isTimeout && !duelP1.answered ? 'KEHABISAN WAKTU!' : 'SEMUA JAWABAN SALAH!';
+        p2LoseNote = isTimeout && !duelP2.answered ? 'KEHABISAN WAKTU!' : 'SEMUA JAWABAN SALAH!';
+      }
+
+      // Render result on EACH player's own screen half facing that player!
+      renderIndividualDuelResult('p1', p1Won, duelP1, p1Correct, q, p1LoseNote);
+      renderIndividualDuelResult('p2', p2Won, duelP2, p2Correct, q, p2LoseNote);
+    }
+
+    function abortDuelToHome() {
+      clearInterval(duelTimerInterval);
+      goHome();
+    }
+  </script>
+</body>
+</html>
