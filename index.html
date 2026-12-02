@@ -209,6 +209,82 @@
       animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    /* ===== Animasi Modal Panduan Interaktif ===== */
+    @keyframes guideSlideUp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .guide-step-enter {
+      animation: guideSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes guideDiceBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-14px) rotate(-14deg) scale(1.08); }
+      50% { transform: translateY(0) rotate(8deg) scale(1); }
+      75% { transform: translateY(-7px) rotate(-5deg) scale(1.04); }
+    }
+    .anim-guide-dice {
+      animation: guideDiceBounce 2.2s infinite ease-in-out;
+    }
+
+    @keyframes guidePawnExit {
+      0%, 18% { transform: translate(0, 0) scale(1); }
+      38%, 68% { transform: translate(96px, -22px) scale(1.12); }
+      85%, 100% { transform: translate(0, 0) scale(1); }
+    }
+    .anim-pawn-exit {
+      animation: guidePawnExit 3.6s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes guidePawnQuestion {
+      0%, 12% { transform: translateX(0); }
+      28%, 42% { transform: translateX(74px); } /* Berhenti di petak (?) */
+      60%, 82% { transform: translateX(148px); } /* Maju ke petak aman (★) */
+      94%, 100% { transform: translateX(0); }
+    }
+    .anim-pawn-question {
+      animation: guidePawnQuestion 4.2s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes guideDuelClash {
+      0%, 15% { transform: translateX(0) scale(1); }
+      35%, 60% { transform: translateX(36px) scale(1.1); }
+      78%, 92% { transform: translateX(36px) scale(1.18); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes guideDuelLose {
+      0%, 35% { transform: translateX(0) scale(1); opacity: 1; }
+      55% { transform: translateX(-36px) scale(1.08); opacity: 1; }
+      78%, 92% { transform: translateX(48px) translateY(-28px) rotate(180deg) scale(0.65); opacity: 0.45; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    .anim-duel-win {
+      animation: guideDuelClash 4s infinite ease-in-out;
+    }
+    .anim-duel-lose {
+      animation: guideDuelLose 4s infinite ease-in-out;
+    }
+
+    @keyframes guideCardFlipDemo {
+      0%, 20% { transform: rotateY(0deg) scale(1); }
+      45%, 78% { transform: rotateY(180deg) scale(1.06); }
+      95%, 100% { transform: rotateY(0deg) scale(1); }
+    }
+    .anim-card-demo {
+      transform-style: preserve-3d;
+      animation: guideCardFlipDemo 3.8s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes guidePulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(30, 163, 72, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(30, 163, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(30, 163, 72, 0); }
+    }
+    .anim-pulse-guide {
+      animation: guidePulseRing 2.2s infinite;
+    }
+
     /* ===== Responsive polish ===== */
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { line-height: 1.5; padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -278,10 +354,17 @@
       .duel-keycap { display: inline-flex; }
     }
 
+    /* Baris baru pada soal/jawaban jurnal (D)/(K) */
+    #single-question-text, .single-opt-btn, #single-correct-answer,
+    #single-result-user, #view-duel .duel-q, #view-duel .duel-opt span,
+    #duel-p1-res-key, #duel-p2-res-key, #duel-p1-res-detail, #duel-p2-res-detail {
+      white-space: pre-line;
+    }
+
     /* ===== Penyesuaian khusus layar HP ===== */
     @media (max-width: 480px) {
-      #app-header .max-w-7xl { padding-left: 0.75rem; padding-right: 0.75rem; }
-      #app-header .text-xs { font-size: 0.7rem; line-height: 1.25; }
+      #app-header .max-w-7xl { padding-left: 0.65rem; padding-right: 0.65rem; }
+      #app-header .text-xs { font-size: 0.68rem; line-height: 1.2; }
       .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
       .ludo-card .card-face { border-radius: 0.9rem; border-width: 3px; padding: 0.4rem; }
       .ludo-card .card-face .font-display.fl-sm-base { font-size: 0.72rem; line-height: 1.2; }
@@ -401,29 +484,37 @@
     <div class="h-1.5 w-full ludo-stripe"></div>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <!-- Brand / Back to Home -->
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-10 h-10 rounded-xl border-2 border-slate-900 overflow-hidden grid grid-cols-2 grid-rows-2 shadow-sm group-hover:scale-105 transition-transform shrink-0">
+      <button onclick="goHome()" class="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-slate-900 overflow-hidden grid grid-cols-2 grid-rows-2 shadow-sm group-hover:scale-105 transition-transform shrink-0">
           <div class="bg-[#C9D914]"></div>
           <div class="bg-[#1EA348]"></div>
           <div class="bg-[#1F6AE1]"></div>
           <div class="bg-[#DE2B26]"></div>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="font-display fl-xl-2xl font-bold leading-none tracking-wide text-slate-900">LUDORA</div>
-          <div class="text-xs font-bold text-slate-600 mt-0.5 leading-tight max-w-[11.5rem] sm:max-w-none">Ludo Akuntansi Pemerintah Daerah</div>
+          <div class="text-xs font-bold text-slate-600 mt-0.5 leading-tight max-w-[9.5rem] sm:max-w-none truncate sm:whitespace-normal">Ludo Akuntansi Pemerintah Daerah</div>
         </div>
       </button>
 
-      <!-- Right Controls: Sound & Fullscreen -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
+      <!-- Right Controls: Panduan, Sound & Fullscreen -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Panduan Toggle -->
+        <button id="btn-panduan" onclick="openGuideModal('game')" title="Panduan Permainan & Penggunaan Website" class="btn-ludo anim-pulse-guide px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#1EA348] hover:bg-[#147A34] text-white border border-[#147A34] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Panduan</span>
+        </button>
+
         <!-- Sound Toggle -->
-        <button id="btn-sound" onclick="toggleSound()" title="Suara Efek (SFX)" class="btn-ludo p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold fl-xs-sm flex items-center gap-1.5">
+        <button id="btn-sound" onclick="toggleSound()" title="Suara Efek (SFX)" class="btn-ludo p-2 sm:px-3.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold fl-xs-sm flex items-center gap-1.5">
           <span id="sound-icon">🔊</span>
           <span class="hidden md:inline" id="sound-label">Suara Aktif</span>
         </button>
 
         <!-- Full Screen Toggle -->
-        <button id="btn-fullscreen" onclick="toggleFullScreen()" title="Mode Layar Penuh" class="btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm">
+        <button id="btn-fullscreen" onclick="toggleFullScreen()" title="Mode Layar Penuh" class="btn-ludo p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm">
           <svg id="fs-icon-expand" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
           <svg id="fs-icon-compress" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/></svg>
           <span id="fs-label" class="hidden sm:inline">Full Screen</span>
@@ -812,6 +903,75 @@
     </div>
   </section>
 
+  <!-- ==================== 7. MODAL PANDUAN INTERAKTIF & BERANIMASI ==================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full border-4 border-slate-900 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] animate-pop-in">
+      <!-- Top 4-Color Ludo Bar -->
+      <div class="h-2.5 w-full ludo-stripe shrink-0"></div>
+
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#1EA348] text-white flex items-center justify-center text-xl font-bold shadow-sm shrink-0">
+            📖
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display fl-lg-2xl font-bold text-slate-900 leading-tight">Pusat Panduan LUDORA</h3>
+            <p class="text-xs font-semibold text-slate-500 truncate">Aturan Papan Permainan &amp; Cara Pakai Website</p>
+          </div>
+        </div>
+        <button onclick="closeGuideModal()" aria-label="Tutup Panduan" class="btn-ludo w-9 h-9 rounded-xl bg-slate-200 hover:bg-red-500 hover:text-white text-slate-800 font-extrabold flex items-center justify-center shrink-0 transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Main Mode Switcher (2 Major Guides) -->
+      <div class="px-4 sm:px-6 pt-3 pb-2 bg-white border-b border-slate-200 flex flex-col sm:flex-row gap-2 shrink-0">
+        <button id="guide-tab-game" onclick="switchGuideMainTab('game')" class="btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 transition-all">
+          <span>🎲</span>
+          <span>1. Panduan Permainan LUDORA</span>
+        </button>
+        <button id="guide-tab-web" onclick="switchGuideMainTab('web')" class="btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 transition-all">
+          <span>📱</span>
+          <span>2. Panduan Penggunaan Website</span>
+        </button>
+      </div>
+
+      <!-- Sub-Step Pills Navigation -->
+      <div id="guide-sub-nav" class="px-4 sm:px-6 py-2.5 bg-slate-50/80 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto thin-scroll shrink-0">
+        <!-- Injected dynamically via JS -->
+      </div>
+
+      <!-- Animated Stage + Rule Details Scrollable Container -->
+      <div id="guide-body-scroll" class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-6 space-y-4">
+        <!-- Animated Interactive Visual Stage -->
+        <div id="guide-stage" class="rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-slate-50 via-white to-blue-50/50 p-4 sm:p-5 overflow-hidden relative shadow-inner">
+          <!-- Dynamic animated diagram injected here -->
+        </div>
+
+        <!-- Detailed Structured Rules Content -->
+        <div id="guide-content" class="space-y-3">
+          <!-- Dynamic structured rules injected here -->
+        </div>
+      </div>
+
+      <!-- Modal Footer Prev / Next Stepper -->
+      <div class="px-4 sm:px-6 py-3 bg-slate-50 border-t-2 border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="guide-prev-btn" onclick="stepGuide(-1)" class="btn-ludo px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold fl-xs-sm flex items-center gap-1.5">
+          <span>← Sebelumnya</span>
+        </button>
+
+        <div id="guide-step-indicator" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+          Bagian 1 / 5
+        </div>
+
+        <button id="guide-next-btn" onclick="stepGuide(1)" class="btn-ludo px-4 py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm">
+          <span>Selanjutnya →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CUSTOM CONFIRMATION MODAL (RESET KATEGORI) ==================== -->
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border-2 border-slate-200 shadow-2xl p-6 text-center animate-pop-in">
@@ -901,29 +1061,40 @@
       ]
     };
 
+    // Rapikan jurnal: setiap (D) dan (K) tampil di baris sendiri
+    function fmtJurnal(text, isQuestion) {
+      if (typeof text !== 'string' || !/\((D|K)\)/.test(text)) return text;
+      let s = text.replace(/\s*(?:\/|dan)?\s*\(K\)/g, '\n(K)');
+      if (isQuestion) {
+        s = s.replace(/\s+\(D\)/g, '\n(D)');
+        s = s.replace(/(\(K\)[^\n,]*),\s+(?=[A-Za-z])/, '$1\n');
+      }
+      return s.trim();
+    }
+
     // Normalize into unified array with permanent cardSlot (1..17 for petak/keluar, 1..16 for duel)
     const BANK_SOAL = [];
     ['petak', 'keluar', 'duel'].forEach(cat => {
       RAW_BANK[cat].forEach((item, idx) => {
         const options = [];
         if (item.type === 'Pilihan Ganda') {
-          if (item.a) options.push({ key: 'A', text: item.a });
-          if (item.b) options.push({ key: 'B', text: item.b });
-          if (item.c) options.push({ key: 'C', text: item.c });
+          if (item.a) options.push({ key: 'A', text: fmtJurnal(item.a, false) });
+          if (item.b) options.push({ key: 'B', text: fmtJurnal(item.b, false) });
+          if (item.c) options.push({ key: 'C', text: fmtJurnal(item.c, false) });
         }
         const codes = item.code ? item.code.split('|').map(s => s.trim()) : [item.ans];
 
         BANK_SOAL.push({
           id: item.no,
-          cardSlot: idx + 1, // Permanent card number (1..17 or 1..16) that NEVER shifts!
+          cardSlot: idx + 1,
           category: cat,
           type: item.type,
-          duration: 60, // Always 1 minute (60 seconds)
-          q: item.q,
+          duration: 60,
+          q: fmtJurnal(item.q, true),
           options,
           ans: item.type === 'Pilihan Ganda' ? item.code.trim() : item.ans,
           codes,
-          fullAns: item.ans
+          fullAns: fmtJurnal(item.ans, false)
         });
       });
     });
@@ -1009,8 +1180,8 @@
        ============================================================================ */
     const STORAGE_KEY = 'ludora_used_ids_v2';
     let usedQuestionIds = new Set();
-    let currentCategory = null; // 'petak' | 'keluar' | 'duel'
-    let currentDeckOrder = [];  // array of remaining question objects in current shuffled order
+    let currentCategory = null;
+    let currentDeckOrder = [];
     let activeQuestion = null;
     let isCardFlipping = false;
 
@@ -1024,7 +1195,7 @@
     let duelTimerInterval = null;
     let duelStartTime = 0;
     let duelDuration = 60;
-    let duelTopRotated = true; // Default 180 degrees facing top player
+    let duelTopRotated = true;
     let duelStarted = false;
     let duelEnded = false;
     let duelP1 = { answered: false, choice: null, display: null, timeSec: null };
@@ -1118,7 +1289,6 @@
       const isPseudoFS = document.body.classList.contains('pseudo-fullscreen');
 
       if (!isNativeFS && !isPseudoFS) {
-        // Attempt native Fullscreen API first (hides Chrome Android address bar!)
         let nativeSuccess = false;
         try {
           if (docEl.requestFullscreen) {
@@ -1135,12 +1305,10 @@
           nativeSuccess = false;
         }
 
-        // Lock portrait orientation if supported by mobile browser
         if (nativeSuccess && screen.orientation && screen.orientation.lock) {
           screen.orientation.lock('portrait').catch(() => {});
         }
 
-        // Check shortly if native fullscreen was blocked (e.g., inside Google Sites iframe without allowfullscreen)
         setTimeout(() => {
           const activeNative = !!(
             document.fullscreenElement ||
@@ -1161,7 +1329,6 @@
           }
         }, 180);
       } else {
-        // Exit Fullscreen
         if (isNativeFS) {
           try {
             if (document.exitFullscreen) await document.exitFullscreen();
@@ -1185,12 +1352,12 @@
         expandIcon.classList.add('hidden');
         compressIcon.classList.remove('hidden');
         label.textContent = 'Keluar Full Screen';
-        btn.className = 'btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+        btn.className = 'btn-ludo p-2 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
       } else {
         expandIcon.classList.remove('hidden');
         compressIcon.classList.add('hidden');
         label.textContent = 'Full Screen';
-        btn.className = 'btn-ludo px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+        btn.className = 'btn-ludo p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white border border-[#144CA8] font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
       }
     }
 
@@ -1314,7 +1481,6 @@
       badgeEl.textContent = meta.badge;
       document.getElementById('deck-title').textContent = meta.title;
 
-      // Filter only unused questions, preserving each card's permanent cardSlot number!
       const available = BANK_SOAL.filter(q => q.category === cat && !usedQuestionIds.has(q.id));
       currentDeckOrder = fisherYatesShuffle(available);
 
@@ -1341,7 +1507,6 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'card-perspective aspect-[3/4] w-full';
 
-        // Random shuffle offsets for playful card shuffle animation
         const sx1 = (Math.random() * 34 - 17).toFixed(0) + 'px';
         const sy1 = (Math.random() * 28 - 14).toFixed(0) + 'px';
         const sr1 = (Math.random() * 18 - 9).toFixed(0) + 'deg';
@@ -1349,7 +1514,6 @@
         const sy2 = (Math.random() * 28 - 14).toFixed(0) + 'px';
         const sr2 = (Math.random() * 18 - 9).toFixed(0) + 'deg';
 
-        // Permanent card number (qObj.cardSlot) never shifts when other cards are taken!
         wrapper.innerHTML = `
           <div id="ludo-card-${idx}"
                style="--sx1:${sx1};--sy1:${sy1};--sr1:${sr1};--sx2:${sx2};--sy2:${sy2};--sr2:${sr2};"
@@ -1429,12 +1593,10 @@
       isCardFlipping = true;
       sfx.flip();
 
-      // Flip the chosen card 180 degrees
       cardEl.classList.add('flipped');
 
       const chosenQuestion = currentDeckOrder[index];
 
-      // Mark question as used immediately so this permanent card number disappears next time
       usedQuestionIds.add(chosenQuestion.id);
       saveUsedIds();
 
@@ -1464,11 +1626,9 @@
       document.getElementById('single-type-badge').textContent = q.type;
       document.getElementById('single-question-text').textContent = q.q;
 
-      // Reset Result Box
       const resultBox = document.getElementById('single-result-box');
       resultBox.classList.add('hidden');
 
-      // Render Answer Controls
       const area = document.getElementById('single-answer-area');
       area.innerHTML = '';
       singleAnswered = false;
@@ -1515,7 +1675,6 @@
         }, 120);
       }
 
-      // Start 1-Minute (60s) Countdown Timer
       singleTotalDuration = 60;
       singleTimeRemaining = 60;
       updateSingleTimerUI();
@@ -1586,7 +1745,6 @@
           ? '🚀 Pionmu bisa langsung menuju ke kotak aman terdekat di depan!'
           : '⬅️ Pionmu harus mundur ke kotak aman terdekat di belakang!';
       } else {
-        // category === 'keluar'
         return isCorrect
           ? '🎲 Selamat! Kamu mendapat kesempatan melempar dadu 1 kali lagi!'
           : '🛑 Mohon maaf, giliranmu sudah habis!';
@@ -1610,7 +1768,6 @@
         }
       }
 
-      // Disable inputs
       document.querySelectorAll('.single-opt-btn').forEach(b => {
         b.disabled = true;
         b.classList.add('opacity-60', 'cursor-not-allowed');
@@ -1618,7 +1775,6 @@
       const shortInp = document.getElementById('single-short-input');
       if (shortInp) shortInp.disabled = true;
 
-      // Show Immediate Result Box
       const resultBox = document.getElementById('single-result-box');
       const icon = document.getElementById('single-result-icon');
       const title = document.getElementById('single-result-title');
@@ -1671,14 +1827,11 @@
       duelP1 = { answered: false, choice: null, display: null, timeSec: null };
       duelP2 = { answered: false, choice: null, display: null, timeSec: null };
 
-      // Ensure Top Panel faces Top Player (180 deg) by default
       duelTopRotated = true;
       document.getElementById('duel-p1-panel').classList.add('duel-top-rotated');
 
-      // Show Ready Overlay first (timer does NOT start yet!)
       document.getElementById('duel-ready-overlay').classList.remove('hidden');
 
-      // Reset Overlays & Status
       document.getElementById('duel-p1-lock').classList.add('hidden');
       document.getElementById('duel-p2-lock').classList.add('hidden');
       document.getElementById('duel-p1-result').classList.add('hidden');
@@ -1725,7 +1878,6 @@
       }, 50);
     }
 
-    // Tombol simetris: telunjuk = pilihan 1 (A / Benar), tengah = 2 (B / Salah), manis = 3 (C)
     const DUEL_KEYS = {
       p1: [{ code: 'KeyF', label: 'F' }, { code: 'KeyD', label: 'D' }, { code: 'KeyS', label: 'S' }],
       p2: [{ code: 'KeyJ', label: 'J' }, { code: 'KeyK', label: 'K' }, { code: 'KeyL', label: 'L' }]
@@ -1733,6 +1885,12 @@
     const keycap = (player, i) => `<kbd class="duel-keycap">${DUEL_KEYS[player][i].label}</kbd>`;
 
     document.addEventListener('keydown', (e) => {
+      // Tutup modal panduan dengan tombol Escape jika terbuka
+      if (e.code === 'Escape' && !document.getElementById('guide-modal').classList.contains('hidden')) {
+        closeGuideModal();
+        return;
+      }
+
       if (document.getElementById('view-duel').classList.contains('hidden')) return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!duelStarted) {
@@ -1769,7 +1927,6 @@
           container.appendChild(btn);
         });
       } else {
-        // Benar / Salah
         container.className = 'grid grid-cols-2 gap-2.5 sm:gap-4 shrink-0 max-w-2xl w-full mx-auto';
         container.innerHTML = `
           <button type="button" onclick="registerDuelAnswer('${player}', 'Benar', 'Benar')" class="btn-ludo duel-${player}-btn py-3 sm:py-4 rounded-2xl bg-[#1EA348] hover:bg-[#147A34] text-white border-b-4 border-[#147A34] font-display fl-lg-2xl font-bold shadow">
@@ -1825,7 +1982,6 @@
         document.getElementById('duel-p2-lock').classList.remove('hidden');
       }
 
-      // ONLY evaluate once BOTH players have locked in their answer!
       if (duelP1.answered && duelP2.answered) {
         clearInterval(duelTimerInterval);
         setTimeout(() => {
@@ -1914,7 +2070,6 @@
         p2LoseNote = isTimeout && !duelP2.answered ? 'KEHABISAN WAKTU!' : 'SEMUA JAWABAN SALAH!';
       }
 
-      // Render result on EACH player's own screen half facing that player!
       renderIndividualDuelResult('p1', p1Won, duelP1, p1Correct, q, p1LoseNote);
       renderIndividualDuelResult('p2', p2Won, duelP2, p2Correct, q, p2LoseNote);
     }
@@ -1922,6 +2077,468 @@
     function abortDuelToHome() {
       clearInterval(duelTimerInterval);
       goHome();
+    }
+
+    /* ============================================================================
+       9. INTERACTIVE & ANIMATED GUIDE SYSTEM (PANDUAN PERMAINAN & WEBSITE)
+       ============================================================================ */
+    const GUIDE_DATA = {
+      game: [
+        {
+          pill: 'A. Persiapan',
+          title: 'A. Persiapan Permainan LUDORA',
+          badge: '2–4 Pemain • 4 Pion/Pemain',
+          badgeColor: 'bg-[#1EA348] text-white',
+          animationHTML: `
+            <div class="flex flex-col sm:flex-row items-center justify-around gap-4 py-2">
+              <div class="grid grid-cols-2 gap-3 p-3 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-50 border border-red-200">
+                  <span class="w-5 h-5 rounded-full bg-[#DE2B26] border-2 border-white shadow animate-bounce" style="animation-delay:0ms"></span>
+                  <span class="text-xs font-extrabold text-red-900">Merah (4 Pion)</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200">
+                  <span class="w-5 h-5 rounded-full bg-[#1F6AE1] border-2 border-white shadow animate-bounce" style="animation-delay:150ms"></span>
+                  <span class="text-xs font-extrabold text-blue-900">Biru (4 Pion)</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <span class="w-5 h-5 rounded-full bg-[#1EA348] border-2 border-white shadow animate-bounce" style="animation-delay:300ms"></span>
+                  <span class="text-xs font-extrabold text-emerald-900">Hijau (4 Pion)</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-lime-50 border border-lime-300">
+                  <span class="w-5 h-5 rounded-full bg-[#C9D914] border-2 border-white shadow animate-bounce" style="animation-delay:450ms"></span>
+                  <span class="text-xs font-extrabold text-lime-900">Kuning (4 Pion)</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-center text-center bg-white px-4 py-3 rounded-2xl border-2 border-blue-200 shadow-sm">
+                <div class="text-3xl anim-guide-dice">📱🎲</div>
+                <div class="text-xs font-extrabold text-slate-800 mt-1">1 Perangkat Bersama</div>
+                <div class="text-[11px] font-semibold text-[#1F6AE1]">ludoraquestion.vercel.app</div>
+              </div>
+            </div>
+          `,
+          items: [
+            'Permainan LUDORA dapat dilakukan oleh <strong>2–4 pemain</strong>.',
+            'Setiap pemain memilih satu warna (<strong>Merah, Biru, Hijau, atau Kuning</strong>), kemudian mengambil <strong>empat pion</strong> sesuai warna pilihannya dan menempatkannya di <strong>Area Awal</strong> masing-masing.',
+            'Siapkan <strong>satu perangkat</strong> (smartphone atau laptop) yang digunakan bersama oleh seluruh pemain untuk mengakses website <em>LUDORA Question</em>.',
+            'Website dapat diakses dengan memindai <strong>QR Code</strong> di bagian tengah papan permainan atau membuka tautan <span class="underline font-bold text-[#1F6AE1]">https://ludoraquestion.vercel.app/</span>.',
+            'Pastikan website telah terbuka sebelum permainan dimulai, lalu tentukan urutan bermain berdasarkan kesepakatan bersama.'
+          ]
+        },
+        {
+          pill: 'B1. Keluar Area Awal',
+          title: 'B.1. Mengeluarkan Pion dari Area Awal',
+          badge: 'Angka 6 atau Giliran Ke-3',
+          badgeColor: 'bg-[#C9D914] text-slate-900',
+          animationHTML: `
+            <div class="flex flex-col items-center py-2">
+              <div class="flex items-center justify-center gap-3 sm:gap-6 w-full max-w-md">
+                <!-- Area Awal -->
+                <div class="w-24 h-24 rounded-2xl bg-lime-100 border-4 border-[#C9D914] flex flex-col items-center justify-center relative shadow-sm">
+                  <span class="text-[10px] font-extrabold text-lime-900 uppercase mb-1">Area Awal</span>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <span class="w-4 h-4 rounded-full bg-[#C9D914] border border-slate-800 anim-pawn-exit z-10 shadow"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#C9D914] border border-slate-800"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#C9D914] border border-slate-800"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#C9D914] border border-slate-800"></span>
+                  </div>
+                </div>
+                <!-- Panah & Dadu 6 -->
+                <div class="flex flex-col items-center">
+                  <div class="w-11 h-11 rounded-xl bg-white border-2 border-slate-900 shadow flex items-center justify-center font-display text-xl font-bold text-[#1F6AE1] anim-guide-dice">
+                    ⚅ 6
+                  </div>
+                  <span class="text-[10px] font-extrabold text-slate-500 mt-1">Keluar →</span>
+                </div>
+                <!-- Petak Mulai -->
+                <div class="w-24 h-24 rounded-2xl bg-emerald-50 border-4 border-[#1EA348] flex flex-col items-center justify-center text-center p-1 shadow-sm">
+                  <span class="text-lg">🚩</span>
+                  <span class="text-[11px] font-extrabold text-emerald-900 leading-tight">Petak Mulai</span>
+                  <span class="text-[10px] font-bold text-emerald-700">(Petak Aman)</span>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-slate-600 mt-2.5 text-center">
+                Pion keluar saat dadu <strong>6</strong> (atau otomatis wajib keluar pada <strong>giliran ke-3</strong> jika semua pion masih di dalam).
+              </p>
+            </div>
+          `,
+          items: [
+            'Pada awal permainan, seluruh pion berada di Area Awal. Pemain harus memperoleh <strong>angka 6</strong> untuk mengeluarkan pion menuju Petak Mulai.',
+            '<strong>Jika seluruh 4 pion masih di Area Awal:</strong><br>• Dapat angka <strong>6</strong>: otomatis mengeluarkan 1 pion ke Petak Mulai (tidak bisa memilih gerak pion lain).<br>• Belum dapat angka 6 pada 2 giliran berturut-turut: pada <strong>giliran ke-3 wajib mengeluarkan 1 pion</strong> meskipun dadu bukan 6, dan tetap menjawab <em>Soal Keluar Area Awal</em>.<br>• Ketentuan 3 giliran berhenti selama masih ada pion di luar Area Awal, dan dihitung ulang jika seluruh 4 pion kembali masuk ke Area Awal.',
+            '<strong>Jika sudah ada minimal 1 pion di luar &amp; masih ada pion di Area Awal saat dapat angka 6</strong>, pemain bebas memilih:<br>1. <strong>Mengeluarkan pion</strong> dari Area Awal dan menjawab <em>Soal Keluar Area Awal</em> (Benar = +1 lemparan tambahan; Salah/waktu habis = giliran berakhir).<br>2. <strong>Menggerakkan pion</strong> di lintasan utama sejauh 6 petak tanpa menjawab soal dan mendapat +1 lemparan tambahan.',
+            'Lemparan tambahan akibat angka 6 hanya diberikan <strong>maksimal 1 kali</strong> per giliran (jika lemparan tambahan menghasilkan 6 lagi, tidak mendapat lemparan tambahan lagi).'
+          ]
+        },
+        {
+          pill: 'B2–B3. Gerak & Soal Petak',
+          title: 'B.2 & B.3. Menggerakkan Pion & Menjawab Soal Petak (?)',
+          badge: 'Benar Maju ★ • Salah Mundur ★',
+          badgeColor: 'bg-[#1F6AE1] text-white',
+          animationHTML: `
+            <div class="flex flex-col items-center py-2">
+              <div class="flex items-center gap-1.5 sm:gap-2.5 bg-white p-3 rounded-2xl border-2 border-slate-200 shadow-sm relative">
+                <!-- Petak Aman Belakang -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-amber-50 border-2 border-amber-400 flex flex-col items-center justify-center text-center">
+                  <span class="text-base">⭐</span>
+                  <span class="text-[9px] font-extrabold text-amber-900">Aman</span>
+                </div>
+                <!-- Petak Biasa -->
+                <div class="w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-100 border-2 border-slate-300 flex items-center justify-center relative">
+                  <span class="w-6 h-6 rounded-full bg-[#1F6AE1] border-2 border-white shadow-md anim-pawn-question z-10"></span>
+                </div>
+                <!-- Petak Tanda Tanya -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-blue-100 border-2 border-[#1F6AE1] flex flex-col items-center justify-center text-center">
+                  <span class="font-display text-xl font-bold text-[#1F6AE1]">?</span>
+                  <span class="text-[9px] font-extrabold text-blue-900">Soal Petak</span>
+                </div>
+                <!-- Petak Aman Depan -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-emerald-50 border-2 border-[#1EA348] flex flex-col items-center justify-center text-center">
+                  <span class="text-base">⭐</span>
+                  <span class="text-[9px] font-extrabold text-emerald-900">Aman Depan</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 mt-2.5 text-[11px] font-extrabold">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">✓ Benar: Maju ke Petak Aman Depan</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-900">✕ Salah: Mundur ke Petak Aman Belakang</span>
+              </div>
+            </div>
+          `,
+          items: [
+            'Pion bergerak sesuai angka dadu dan bebas melewati pion sendiri maupun pion lawan tanpa efek apa pun (konsekuensi hanya berlaku jika <strong>berhenti tepat</strong> pada petak tujuan).',
+            'Jika pion berhenti tepat pada <strong>petak bertanda tanya (?)</strong> di Lintasan Utama maupun Jalur Akhir, pemain wajib menjawab kategori <strong>Soal Petak</strong> (waktu 60 detik, 1 kali jawab).',
+            '<strong>Konsekuensi di Lintasan Utama:</strong><br>• <strong>Jawaban Benar:</strong> pion maju menuju <em>Petak Aman</em> terdekat di depan.<br>• <strong>Jawaban Salah / Waktu Habis:</strong> pion mundur menuju <em>Petak Aman</em> terdekat di belakang.<br>• <em>Petak Aman</em> mencakup seluruh <strong>Petak Mulai</strong> dan <strong>petak berbintang (★)</strong> tanpa membedakan warna.',
+            '<strong>Konsekuensi di Jalur Akhir:</strong> jika benar, pion langsung masuk ke <strong>Rumah Akhir</strong>; jika salah/waktu habis, pion tetap bertahan di petak tersebut.'
+          ]
+        },
+        {
+          pill: 'B4. Duel Cepat',
+          title: 'B.4. Melakukan Duel Cepat (1 vs 1)',
+          badge: 'Petak Biasa • Rebutan Cepat',
+          badgeColor: 'bg-[#DE2B26] text-white',
+          animationHTML: `
+            <div class="flex flex-col items-center py-2">
+              <div class="flex items-center justify-center gap-4 bg-white px-5 py-3.5 rounded-2xl border-2 border-red-200 shadow-sm">
+                <div class="flex flex-col items-center anim-duel-win">
+                  <div class="w-9 h-9 rounded-full bg-[#1F6AE1] border-2 border-white shadow-md flex items-center justify-center text-white font-bold text-xs">P1</div>
+                  <span class="text-[10px] font-extrabold text-emerald-700 mt-1">🏆 Menang</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-[#DE2B26] text-white font-display font-bold text-sm shadow animate-pulse">
+                  ⚡ DUEL!
+                </div>
+                <div class="flex flex-col items-center anim-duel-lose">
+                  <div class="w-9 h-9 rounded-full bg-[#DE2B26] border-2 border-white shadow-md flex items-center justify-center text-white font-bold text-xs">P2</div>
+                  <span class="text-[10px] font-extrabold text-red-700 mt-1">🏠 Awal</span>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-slate-600 mt-2.5 text-center">
+                Pemenang bertahan di petak; pion yang kalah kembali ke <strong>Area Awal</strong>!
+              </p>
+            </div>
+          `,
+          items: [
+            'Duel Cepat terjadi apabila pion berhenti tepat pada <strong>petak biasa</strong> di Lintasan Utama yang telah ditempati pion lawan (tidak berlaku di Petak Aman maupun Jalur Akhir).',
+            'Kedua pemain menjawab pertanyaan yang sama secara bersamaan melalui kategori <strong>Duel Cepat</strong> pada website (masing-masing hanya 1 kesempatan kirim).',
+            '<strong>Penentuan Pemenang Duel:</strong><br>• Kedua pemain benar → pemain dengan <strong>waktu menjawab paling cepat</strong> menang.<br>• Hanya satu pemain benar → pemain tersebut menang.<br>• Kedua pemain salah atau kehabisan waktu → <strong>keduanya dinyatakan kalah</strong>.',
+            'Pion milik pemain yang kalah (termasuk jika ada lebih dari satu pion milik pemain kalah di petak tersebut) dikembalikan ke <strong>Area Awal</strong>. Pion milik pemain lain di petak berbeda tidak terdampak.'
+          ]
+        },
+        {
+          pill: 'B5–D. Rumah Akhir & Pemenang',
+          title: 'B.5, C & D. Jalur Akhir, Pemenang & Ketentuan Tambahan',
+          badge: '4 Pion di Rumah Akhir = Menang',
+          badgeColor: 'bg-slate-900 text-amber-300',
+          animationHTML: `
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
+              <div class="flex items-center gap-1.5 bg-white p-3 rounded-2xl border-2 border-slate-200 shadow-sm">
+                <span class="px-2 py-1 rounded-lg bg-blue-100 text-blue-900 text-[11px] font-extrabold">Jalur Akhir</span>
+                <span class="text-slate-400 font-bold">→</span>
+                <div class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#C9D914] via-[#1EA348] to-[#1F6AE1] text-white font-display font-bold text-xs shadow flex items-center gap-1.5">
+                  <span>👑 RUMAH AKHIR</span>
+                  <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px]">4/4</span>
+                </div>
+              </div>
+              <div class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-center">
+                🎯 Masuk Rumah Akhir = <br>+1 Lemparan Dadu Tambahan!
+              </div>
+            </div>
+          `,
+          items: [
+            'Pion hanya masuk ke <strong>Jalur Akhir</strong> sesuai warnanya. Seluruh petak di Jalur Akhir bersifat <strong>Petak Aman</strong> (bebas Duel Cepat).',
+            'Untuk masuk ke <strong>Rumah Akhir</strong>, pemain harus memperoleh angka dadu yang <strong>tepat</strong>. Jika angka dadu melebihi langkah yang dibutuhkan, pion tidak bergerak.',
+            'Setiap pion yang berhasil masuk ke Rumah Akhir memberi <strong>+1 kesempatan lemparan dadu tambahan</strong> (dapat berlanjut terus jika kembali dapat angka 6 atau memasukkan pion lain). Pion di Rumah Akhir tidak dapat digerakkan lagi.',
+            '<strong>Pemenang:</strong> Pemain pertama yang berhasil memasukkan <strong>seluruh 4 pion ke Rumah Akhir</strong> dinyatakan sebagai pemenang LUDORA.',
+            '<strong>Ketentuan Tambahan:</strong> Gunakan 1 perangkat &amp; browser yang sama selama permainan, catat hitungan 3 giliran Area Awal secara mandiri, dan ikuti hasil penilaian website.'
+          ]
+        }
+      ],
+      web: [
+        {
+          pill: 'A–B. Akses & Kategori',
+          title: 'A & B. Mengakses Website & Memilih Kategori Soal',
+          badge: '3 Kategori Utama',
+          badgeColor: 'bg-[#1F6AE1] text-white',
+          animationHTML: `
+            <div class="flex flex-wrap items-center justify-center gap-2.5 py-2">
+              <div class="px-3.5 py-2.5 rounded-2xl bg-white border-2 border-[#1F6AE1] shadow-sm flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#1F6AE1] text-white font-display font-bold flex items-center justify-center">?</span>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold text-slate-900">Soal Petak</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">Petak (?)</div>
+                </div>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-2xl bg-white border-2 border-[#C9D914] shadow-sm flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#C9D914] text-slate-900 font-display font-bold flex items-center justify-center">🚪</span>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold text-slate-900">Keluar Area</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">Dadu 6 / Giliran 3</div>
+                </div>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-2xl bg-white border-2 border-[#DE2B26] shadow-sm flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#DE2B26] text-white font-display font-bold flex items-center justify-center">⚡</span>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold text-slate-900">Duel Cepat</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">2 Pemain</div>
+                </div>
+              </div>
+            </div>
+          `,
+          items: [
+            'Buka tautan <span class="underline font-bold text-[#1F6AE1]">https://ludoraquestion.vercel.app/</span> atau pindai QR Code di tengah papan LUDORA, lalu tekan <strong>Mulai Permainan</strong>.',
+            'Pilih salah satu dari tiga kategori sesuai kondisi pion di papan:<br>• <strong>Soal Petak (?):</strong> saat pion berhenti tepat pada petak bertanda tanya.<br>• <strong>Soal Keluar Area Awal:</strong> saat mengeluarkan pion dari Area Awal (dadu 6 atau wajib keluar pada giliran ke-3).<br>• <strong>Duel Cepat:</strong> saat pion berhenti pada petak biasa yang ditempati pion lawan.'
+          ]
+        },
+        {
+          pill: 'C–D. Kartu & Menjawab Soal',
+          title: 'C & D. Memilih Kartu Misteri & Menjawab Soal (60 Detik)',
+          badge: '3 Tipe Soal • Timer 01:00',
+          badgeColor: 'bg-[#1EA348] text-white',
+          animationHTML: `
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
+              <div class="card-perspective w-24 h-32">
+                <div class="anim-card-demo w-full h-full relative">
+                  <div class="card-face absolute inset-0 bg-white border-4 border-[#1F6AE1] flex flex-col items-center justify-center p-2 shadow-md">
+                    <span class="w-9 h-9 rounded-xl bg-[#1F6AE1] text-white font-display text-xl font-bold flex items-center justify-center">?</span>
+                    <span class="text-[10px] font-extrabold text-slate-800 mt-1.5">KARTU SOAL</span>
+                  </div>
+                  <div class="card-face card-front absolute inset-0 bg-slate-900 text-white border-4 border-amber-400 flex flex-col items-center justify-center p-2 shadow-lg">
+                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">SOAL</span>
+                    <span class="text-xs font-bold mt-1.5">⏱ 01:00</span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-left">
+                <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm">
+                  1️⃣ <strong>Pilihan Ganda:</strong> Ketuk pilihan A, B, atau C
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm">
+                  2️⃣ <strong>Benar / Salah:</strong> Tekan tombol Benar atau Salah
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-sm">
+                  3️⃣ <strong>Isian Singkat:</strong> Ketik jawaban &amp; Kirim Jawaban
+                </div>
+              </div>
+            </div>
+          `,
+          items: [
+            'Setelah memilih kategori, website menampilkan deretan <strong>kartu tertutup tanpa nomor</strong>. Pemain dapat menekan <strong>Acak Ulang Kartu</strong> atau langsung mengetuk satu kartu untuk membukanya.',
+            'Kartu yang telah dibuka tidak dapat dipilih kembali hingga kategori tersebut di-reset.',
+            'Setiap soal memiliki batas waktu <strong>60 detik (1 menit)</strong> dan hanya dapat dijawab <strong>satu kali</strong>.',
+            'Setelah jawaban dikirim (atau waktu habis), layar langsung menampilkan status <strong>Benar/Salah</strong>, <strong>kunci jawaban</strong>, serta instruksi pergerakan pion.'
+          ]
+        },
+        {
+          pill: 'E. Fitur Duel Cepat',
+          title: 'E. Menggunakan Fitur Duel Cepat (Layar Terbelah)',
+          badge: '1 Perangkat Berhadapan',
+          badgeColor: 'bg-[#DE2B26] text-white',
+          animationHTML: `
+            <div class="flex flex-col items-center py-1.5">
+              <div class="w-64 sm:w-72 rounded-2xl border-4 border-slate-900 overflow-hidden shadow-md bg-white">
+                <div class="bg-blue-50 p-2 text-center border-b-2 border-[#1F6AE1] rotate-180">
+                  <span class="px-2 py-0.5 rounded bg-[#1F6AE1] text-white text-[10px] font-bold">PEMAIN ATAS (180°)</span>
+                </div>
+                <div class="bg-slate-900 text-white py-1 px-2.5 flex items-center justify-between text-[10px] font-bold">
+                  <span>⇅ Arah Atas</span>
+                  <span class="px-2 py-0.5 rounded-full bg-[#DE2B26]">01:00</span>
+                  <span>⚡ Duel</span>
+                </div>
+                <div class="bg-red-50 p-2 text-center border-t-2 border-[#DE2B26]">
+                  <span class="px-2 py-0.5 rounded bg-[#DE2B26] text-white text-[10px] font-bold">PEMAIN BAWAH (0°)</span>
+                </div>
+              </div>
+              <p class="text-[11px] font-bold text-slate-600 mt-2 text-center">
+                Letakkan perangkat di tengah kedua pemain, lalu tekan <strong>Mulai Duel Sekarang</strong>.
+              </p>
+            </div>
+          `,
+          items: [
+            'Pilih kategori <strong>Duel Cepat</strong> dan buka salah satu kartu soal.',
+            'Letakkan perangkat di antara kedua pemain: pemain pertama memakai <strong>bagian atas layar</strong> dan pemain kedua memakai <strong>bagian bawah layar</strong> (gunakan tombol <strong>Arah Atas</strong> di bilah tengah jika perlu memutar tampilan atas 180°).',
+            'Tekan <strong>Mulai Duel Sekarang</strong> untuk memulai timer 60 detik. Kedua pemain menjawab pertanyaan yang sama secara bersamaan.',
+            'Setelah salah satu pemain mengirim jawaban, bagian layarnya <strong>terkunci otomatis</strong> sampai lawan selesai menjawab atau waktu habis. Hasil menang/kalah beserta catatan waktu ditampilkan di layar masing-masing.'
+          ]
+        },
+        {
+          pill: 'F. Tombol & Reset Soal',
+          title: 'F. Mengatur Kartu & Tombol Navigasi Website',
+          badge: 'Tersimpan Otomatis di Browser',
+          badgeColor: 'bg-amber-500 text-white',
+          animationHTML: `
+            <div class="flex flex-wrap items-center justify-center gap-2 py-2.5">
+              <span class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-extrabold text-slate-800">← Menu</span>
+              <span class="px-3 py-2 rounded-xl bg-[#1EA348] text-white text-xs font-extrabold shadow-sm">🔄 Acak Ulang Kartu</span>
+              <span class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold shadow-sm">🗑️ Reset Soal</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold shadow-sm">Kembali ke Menu Utama</span>
+            </div>
+          `,
+          items: [
+            '<strong>Menu / Kembali ke Menu Utama:</strong> kembali ke halaman pemilihan 3 kategori soal.',
+            '<strong>Acak Ulang Kartu:</strong> mengocok ulang susunan kartu yang masih tertutup pada kategori yang sedang dibuka.',
+            '<strong>Reset Soal:</strong> mengembalikan seluruh kartu yang sudah terpakai pada kategori tersebut agar dapat dipilih kembali (reset dilakukan terpisah per kategori).',
+            '<strong>Catatan Penting:</strong> Status kartu yang telah dibuka tersimpan otomatis pada browser dan perangkat yang digunakan. Jangan menekan <em>Reset Soal</em> di tengah permainan jika pemain lain belum menyelesaikan kategori tersebut.'
+          ]
+        }
+      ]
+    };
+
+    let guideMainTab = 'game'; // 'game' | 'web'
+    let guideStepIdx = 0;
+
+    function openGuideModal(initialTab = 'game') {
+      sfx.click();
+      // Hentikan efek pulse perhatian setelah user membuka panduan pertama kali
+      const btnPanduan = document.getElementById('btn-panduan');
+      if (btnPanduan) btnPanduan.classList.remove('anim-pulse-guide');
+
+      guideMainTab = initialTab;
+      guideStepIdx = 0;
+      document.getElementById('guide-modal').classList.remove('hidden');
+      renderGuideView();
+    }
+
+    function closeGuideModal() {
+      sfx.click();
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function switchGuideMainTab(tab) {
+      if (guideMainTab === tab) return;
+      sfx.click();
+      guideMainTab = tab;
+      guideStepIdx = 0;
+      renderGuideView();
+    }
+
+    function selectGuideStep(idx) {
+      sfx.click();
+      guideStepIdx = idx;
+      renderGuideView();
+    }
+
+    function stepGuide(delta) {
+      const steps = GUIDE_DATA[guideMainTab];
+      const nextIdx = guideStepIdx + delta;
+      if (nextIdx >= 0 && nextIdx < steps.length) {
+        sfx.click();
+        guideStepIdx = nextIdx;
+        renderGuideView();
+      } else if (nextIdx >= steps.length && guideMainTab === 'game') {
+        // Otomatis lanjut ke tab Panduan Website saat selesai tahap akhir Permainan
+        sfx.flip();
+        guideMainTab = 'web';
+        guideStepIdx = 0;
+        renderGuideView();
+      } else if (nextIdx >= steps.length && guideMainTab === 'web') {
+        closeGuideModal();
+      }
+    }
+
+    function renderGuideView() {
+      const steps = GUIDE_DATA[guideMainTab];
+      const current = steps[guideStepIdx];
+
+      // 1. Style 2 Main Tabs
+      const tabGame = document.getElementById('guide-tab-game');
+      const tabWeb = document.getElementById('guide-tab-web');
+
+      if (guideMainTab === 'game') {
+        tabGame.className = 'btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 border-[#1EA348] bg-[#1EA348] text-white shadow-sm';
+        tabWeb.className = 'btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700';
+      } else {
+        tabGame.className = 'btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700';
+        tabWeb.className = 'btn-ludo flex-1 py-2.5 px-4 rounded-2xl font-display font-bold fl-sm-base flex items-center justify-center gap-2 border-2 border-[#1F6AE1] bg-[#1F6AE1] text-white shadow-sm';
+      }
+
+      // 2. Render Sub-Step Pills
+      const subNav = document.getElementById('guide-sub-nav');
+      subNav.innerHTML = '';
+      steps.forEach((st, idx) => {
+        const isActive = idx === guideStepIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectGuideStep(idx);
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs whitespace-nowrap shadow-sm transition-all'
+          : 'px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200/70 text-slate-600 border border-slate-200 font-bold text-xs whitespace-nowrap transition-all';
+        btn.textContent = st.pill;
+        subNav.appendChild(btn);
+      });
+
+      // 3. Render Stage Animation + Rules Content
+      const stageEl = document.getElementById('guide-stage');
+      stageEl.classList.remove('guide-step-enter');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('guide-step-enter');
+      stageEl.innerHTML = current.animationHTML;
+
+      const contentEl = document.getElementById('guide-content');
+      contentEl.classList.remove('guide-step-enter');
+      void contentEl.offsetWidth;
+      contentEl.classList.add('guide-step-enter');
+
+      const itemsHTML = current.items.map((text, i) => `
+        <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/90">
+          <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${i + 1}
+          </span>
+          <div class="fl-xs-sm text-slate-700 font-medium leading-relaxed">${text}</div>
+        </li>
+      `).join('');
+
+      contentEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-display fl-lg-2xl font-bold text-slate-900">${current.title}</h4>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${current.badgeColor}">${current.badge}</span>
+        </div>
+        <ul class="space-y-2.5 mt-2">
+          ${itemsHTML}
+        </ul>
+      `;
+
+      // Reset scroll position to top of guide modal body
+      const scrollBox = document.getElementById('guide-body-scroll');
+      if (scrollBox) scrollBox.scrollTop = 0;
+
+      // 4. Update Footer Buttons & Indicator
+      const prevBtn = document.getElementById('guide-prev-btn');
+      const nextBtn = document.getElementById('guide-next-btn');
+      const indicator = document.getElementById('guide-step-indicator');
+
+      prevBtn.disabled = guideStepIdx === 0;
+      prevBtn.classList.toggle('opacity-40', guideStepIdx === 0);
+      prevBtn.classList.toggle('cursor-not-allowed', guideStepIdx === 0);
+
+      indicator.textContent = `Bagian ${guideStepIdx + 1} / ${steps.length}`;
+
+      if (guideStepIdx === steps.length - 1 && guideMainTab === 'game') {
+        nextBtn.innerHTML = '<span>Lanjut Panduan Website →</span>';
+        nextBtn.className = 'btn-ludo px-4 py-2 rounded-xl bg-[#1EA348] hover:bg-[#147A34] text-white font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+      } else if (guideStepIdx === steps.length - 1 && guideMainTab === 'web') {
+        nextBtn.innerHTML = '<span>Selesai &amp; Mulai ✓</span>';
+        nextBtn.className = 'btn-ludo px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+      } else {
+        nextBtn.innerHTML = '<span>Selanjutnya →</span>';
+        nextBtn.className = 'btn-ludo px-4 py-2 rounded-xl bg-[#1F6AE1] hover:bg-[#144CA8] text-white font-bold fl-xs-sm flex items-center gap-1.5 shadow-sm';
+      }
     }
   </script>
 </body>
